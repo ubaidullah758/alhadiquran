@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-arabic: 'Amiri', 'Traditional Arabic', serif;
+}
+
+@layer base {
+  :root {
+    --primary: #0A9A63;
+    --primary-dark: #086A47;
+    --navy: #0E2145;
+    --blue: #176BC4;
+    --gold: #D4AF37;
+    --bg-page: #F4F9F6;
+    --bg-card: #FFFFFF;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    background-color: #F4F9F6;
+    background-image: 
+      radial-gradient(at 15% 15%, rgba(10, 154, 99, 0.04) 0px, transparent 40%),
+      radial-gradient(at 85% 25%, rgba(23, 107, 196, 0.04) 0px, transparent 40%),
+      radial-gradient(at 50% 75%, rgba(10, 154, 99, 0.03) 0px, transparent 50%);
+    background-attachment: fixed;
+    color: #0E2145;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-serif-heading {
+    font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+.serif-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-serif-heading {
+  font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.bg-gradient-emerald-sky {
+  background: linear-gradient(135deg, #EEF8F3 0%, #E8F3FD 50%, #F4F9F6 100%);
+}
+
+.bg-gradient-soft-teal {
+  background: linear-gradient(135deg, #EAF6F0 0%, #E5F0FA 100%);
+}
+
+.bg-mesh-green-blue {
+  background-color: #F4F9F6;
+  background-image: 
+    radial-gradient(at 10% 10%, rgba(10, 154, 99, 0.06) 0px, transparent 50%),
+    radial-gradient(at 90% 20%, rgba(23, 107, 196, 0.05) 0px, transparent 50%),
+    radial-gradient(at 30% 80%, rgba(10, 154, 99, 0.05) 0px, transparent 50%),
+    radial-gradient(at 80% 90%, rgba(23, 107, 196, 0.05) 0px, transparent 50%);
+}
+
+.serif-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.btn-green {
+  background-color: #0A9A63;
+  color: #ffffff;
+  transition: all 0.2s ease-in-out;
+}
+.btn-green:hover {
+  background-color: #086A47;
+  opacity: 0.95;
+}
+
+.btn-navy {
+  background-color: #0E2145;
+  color: #ffffff;
+  transition: all 0.2s ease-in-out;
+}
+.btn-navy:hover {
+  background-color: #08162f;
+}
+
+.text-green {
+  color: #0A9A63;
+}
+
+.card-shadow {
+  box-shadow: 0 4px 20px rgba(14, 33, 69, 0.04);
+}
+
+.gold-accent {
+  border-bottom: 2px solid #D4AF37;
+}
+
+.border-gold {
+  border-color: #D4AF37;
+}
+
+.font-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  direction: rtl;
+}
+
+/* Subtle Islamic Geometric Pattern background utility */
+.bg-islamic-pattern {
+  background-color: transparent;
+  background-image: radial-gradient(rgba(10, 154, 99, 0.08) 1.2px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.bg-islamic-stars {
+  background-color: #ffffff;
+  background-image: radial-gradient(rgba(14, 33, 69, 0.035) 1.5px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0A9A63;
+}
+
+/* Print utilities for worksheets & certificates */
+@media print {
+  header, footer, .no-print, button, .trial-banner {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .printable-card {
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+}
+
+/* 3D Flip Card Utilities */
+.perspective-1000 {
+  perspective: 1000px;
+  -webkit-perspective: 1000px;
+}
+.transform-style-3d {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}

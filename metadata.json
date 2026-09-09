@@ -1,0 +1,6 @@
+{
+  "name": "Al Hadi Quran Academy",
+  "description": "Online Quran Academy with interactive learning, certified teachers, and full administrative CMS portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
