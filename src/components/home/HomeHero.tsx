@@ -12,7 +12,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ onOpenTrial, onNavigate }) =
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   // Permanent production hero image. Kept as a bundled public asset so Vercel always serves the selected image.
-  const heroImageSrc = '/hero-home.png';
+  const heroImageSrc = siteSettings?.heroImageUrl || '/hero-pic.png';
 
   const heroBadge = siteSettings?.heroBadge || 'Verified Islamic Faculty & Tajweed Scholars';
   const heroTitle = siteSettings?.heroHeading || 'Learn the Holy Quran Online with Certified Tutors';
