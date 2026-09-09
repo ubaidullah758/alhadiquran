@@ -30,17 +30,7 @@ export const AdminHomeContent: React.FC<AdminHomeContentProps> = ({ onShowToast 
       const dataUrl = e.target?.result as string;
       if (dataUrl) {
         setFormData(prev => ({ ...prev, heroImageUrl: dataUrl }));
-        localStorage.setItem('alhadi_custom_hero_image', dataUrl);
-        try {
-          await fetch('/api/upload-hero', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ image: dataUrl })
-          });
-        } catch {
-          // ignore
-        }
-        onShowToast('Hero photo loaded and cached successfully!', 'success');
+        onShowToast('Hero photo loaded. Click Save Changes to store it in the cloud for all visitors.', 'info');
       }
     };
     reader.readAsDataURL(file);
@@ -49,9 +39,6 @@ export const AdminHomeContent: React.FC<AdminHomeContentProps> = ({ onShowToast 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     await updateSiteSettings(formData);
-    if (formData.heroImageUrl) {
-      localStorage.setItem('alhadi_custom_hero_image', formData.heroImageUrl);
-    }
     onShowToast('Homepage content & statistics updated successfully!', 'success');
   };
 
@@ -132,7 +119,6 @@ export const AdminHomeContent: React.FC<AdminHomeContentProps> = ({ onShowToast 
                   type="button"
                   onClick={() => {
                     setFormData(prev => ({ ...prev, heroImageUrl: '/hero-pic.png' }));
-                    localStorage.removeItem('alhadi_custom_hero_image');
                     onShowToast('Reset to default hero photo', 'info');
                   }}
                   className="text-[11px] text-rose-600 font-semibold hover:underline"

@@ -51,6 +51,7 @@ const DEFAULT_ANNOUNCEMENT: AnnouncementItem = {
 };
 
 const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  branding: { siteTitle: 'Al Hadi Quran Academy', metaDescription: 'Online Quran classes with certified tutors and scholars for kids, adults and sisters worldwide.' },
   academyName: 'Al Hadi Quran Academy',
   tagline: 'Premier Online Quran & Islamic Studies Academy',
   heroBadge: '✨ Premier Global Online Quran Academy',
@@ -384,6 +385,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           remoteHeaderNav,
           remotePageText,
           remoteKidsZone,
+          remoteResources,
           remoteBookings
         ] = await Promise.all([
           fetchSupabaseTable<Teacher[]>('teachers', teachers),
@@ -396,6 +398,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           fetchSupabaseSetting<{data: HeaderNavSettings}>('cms_settings', 'header_nav', { data: headerNavSettings }),
           fetchSupabaseSetting<{data: PageTextSettings}>('cms_settings', 'page_text', { data: pageTextSettings }),
           fetchSupabaseSetting<{data: KidsZoneSettings}>('cms_settings', 'kids_zone', { data: kidsZoneSettings }),
+          fetchSupabaseTable<IslamicResource[]>('resources', resources),
           fetchSupabaseTable<TrialBookingRecord[]>('trial_bookings', trialBookings)
         ]);
 
@@ -410,6 +413,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (remoteHeaderNav?.data) setHeaderNavSettings(remoteHeaderNav.data);
           if (remotePageText?.data) setPageTextSettings(remotePageText.data);
           if (remoteKidsZone?.data) setKidsZoneSettings(remoteKidsZone.data);
+          if (remoteResources && remoteResources.length > 0) setResources(remoteResources);
           if (remoteBookings && remoteBookings.length > 0) setTrialBookings(remoteBookings);
         }
       } catch (err) {
@@ -519,6 +523,20 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       window.removeEventListener('alhadi_cms_storage_update', handleCustomSync);
     };
   }, []);
+
+  const saveCloudRecord = async (tableName: string, record: any) => {
+    if (!isSupabaseAvailable) {
+      throw new Error('Cloud CMS is not connected to Supabase. The change was not saved globally.');
+    }
+    const ok = await upsertSupabaseRecord(tableName, record);
+    if (!ok) throw new Error(`Supabase could not save ${tableName}. Check that the CMS SQL migration has been run.`);
+  };
+
+  const deleteCloudRecord = async (tableName: string, id: string) => {
+    if (!isSupabaseAvailable) throw new Error('Cloud CMS is not connected to Supabase.');
+    const ok = await deleteSupabaseRecord(tableName, id);
+    if (!ok) throw new Error(`Supabase could not delete ${tableName}.`);
+  };
 
   // Auth Operations
   const login = async (email: string, pass: string) => {
@@ -692,7 +710,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const updated: HeaderNavSettings = { ...headerNavSettings, ...data };
     setHeaderNavSettings(updated);
     setLocalCollection('header_nav', updated);
-    await upsertSupabaseRecord('cms_settings', { id: 'header_nav', data: updated });
+    await saveCloudRecord('cms_settings', { id: 'header_nav', data: updated });
   };
 
   // Page Text Settings
@@ -700,7 +718,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const updated: PageTextSettings = { ...pageTextSettings, ...data };
     setPageTextSettings(updated);
     setLocalCollection('page_text', updated);
-    await upsertSupabaseRecord('cms_settings', { id: 'page_text', data: updated });
+    await saveCloudRecord('cms_settings', { id: 'page_text', data: updated });
   };
 
   // Kids Zone Settings
@@ -708,7 +726,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const updated: KidsZoneSettings = { ...kidsZoneSettings, ...data };
     setKidsZoneSettings(updated);
     setLocalCollection('kids_zone', updated);
-    await upsertSupabaseRecord('cms_settings', { id: 'kids_zone', data: updated });
+    await saveCloudRecord('cms_settings', { id: 'kids_zone', data: updated });
   };
 
   // Resources CRUD
@@ -720,6 +738,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const updated = [newRes, ...resources];
     setResources(updated);
     setLocalCollection('resources', updated);
+    await saveCloudRecord('resources', newRes);
     return newRes;
   };
 
@@ -727,12 +746,15 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const updated = resources.map(r => r.id === id ? { ...r, ...data } : r);
     setResources(updated);
     setLocalCollection('resources', updated);
+    const target = updated.find(r => r.id === id);
+    if (target) await saveCloudRecord('resources', target);
   };
 
   const deleteResource = async (id: string) => {
     const updated = resources.filter(r => r.id !== id);
     setResources(updated);
     setLocalCollection('resources', updated);
+    await deleteCloudRecord('resources', id);
   };
 
   // Custom Pages / Page Builder
@@ -741,7 +763,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const updated = [newPage, ...customPages];
     setCustomPages(updated);
     setLocalCollection('custom_pages', updated);
-    await upsertSupabaseRecord('site_pages', newPage);
+    await saveCloudRecord('site_pages', newPage);
     return newPage;
   };
 
@@ -752,14 +774,14 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const updated = customPages.map(p => p.id === id ? updatedPage : p);
     setCustomPages(updated);
     setLocalCollection('custom_pages', updated);
-    await upsertSupabaseRecord('site_pages', updatedPage);
+    await saveCloudRecord('site_pages', updatedPage);
   };
 
   const deleteCustomPage = async (id: string) => {
     const updated = customPages.filter(p => p.id !== id);
     setCustomPages(updated);
     setLocalCollection('custom_pages', updated);
-    await deleteSupabaseRecord('site_pages', id);
+    await deleteCloudRecord('site_pages', id);
   };
 
   // Bookings
@@ -810,40 +832,45 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       // Courses
       for (const course of courses) {
-        await upsertSupabaseRecord('courses', course);
+        await saveCloudRecord('courses', course);
         syncedCount++;
       }
       // Teachers
       for (const teacher of teachers) {
-        await upsertSupabaseRecord('teachers', teacher);
+        await saveCloudRecord('teachers', teacher);
         syncedCount++;
       }
       // Testimonials
       for (const testimonial of testimonials) {
-        await upsertSupabaseRecord('testimonials', testimonial);
+        await saveCloudRecord('testimonials', testimonial);
         syncedCount++;
       }
       // Announcement
-      await upsertSupabaseRecord('announcements', { ...announcement, id: 'primary' });
+      await saveCloudRecord('announcements', { ...announcement, id: 'primary' });
       syncedCount++;
       // Site Settings
-      await upsertSupabaseRecord('site_settings', { ...siteSettings, id: 'site' });
+      await saveCloudRecord('site_settings', { ...siteSettings, id: 'site' });
       syncedCount++;
       // Contact Settings
-      await upsertSupabaseRecord('contact_settings', { ...contactSettings, id: 'contact' });
+      await saveCloudRecord('contact_settings', { ...contactSettings, id: 'contact' });
       syncedCount++;
       // Generic CMS settings
-      await upsertSupabaseRecord('cms_settings', { id: 'header_nav', data: headerNavSettings }); syncedCount++;
-      await upsertSupabaseRecord('cms_settings', { id: 'page_text', data: pageTextSettings }); syncedCount++;
-      await upsertSupabaseRecord('cms_settings', { id: 'kids_zone', data: kidsZoneSettings }); syncedCount++;
+      await saveCloudRecord('cms_settings', { id: 'header_nav', data: headerNavSettings }); syncedCount++;
+      await saveCloudRecord('cms_settings', { id: 'page_text', data: pageTextSettings }); syncedCount++;
+      await saveCloudRecord('cms_settings', { id: 'kids_zone', data: kidsZoneSettings }); syncedCount++;
+      // Islamic Resources
+      for (const resource of resources) {
+        await saveCloudRecord('resources', resource);
+        syncedCount++;
+      }
       // Custom Pages
       for (const page of customPages) {
-        await upsertSupabaseRecord('site_pages', page);
+        await saveCloudRecord('site_pages', page);
         syncedCount++;
       }
       // Trial Bookings
       for (const booking of trialBookings) {
-        await upsertSupabaseRecord('trial_bookings', booking);
+        await saveCloudRecord('trial_bookings', booking);
         syncedCount++;
       }
 
@@ -869,6 +896,10 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAnnouncement(DEFAULT_ANNOUNCEMENT);
     setSiteSettings(DEFAULT_SITE_SETTINGS);
     setContactSettings(DEFAULT_CONTACT_SETTINGS);
+    setHeaderNavSettings(DEFAULT_HEADER_NAV);
+    setPageTextSettings(DEFAULT_PAGE_TEXT);
+    setKidsZoneSettings(DEFAULT_KIDS_ZONE);
+    setResources(ISLAMIC_RESOURCES_DATA);
     setCustomPages([]);
     setTrialBookings(DEFAULT_TRIAL_BOOKINGS);
 
@@ -878,6 +909,10 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setLocalCollection('announcement', DEFAULT_ANNOUNCEMENT);
     setLocalCollection('site_settings', DEFAULT_SITE_SETTINGS);
     setLocalCollection('contact_settings', DEFAULT_CONTACT_SETTINGS);
+    setLocalCollection('header_nav', DEFAULT_HEADER_NAV);
+    setLocalCollection('page_text', DEFAULT_PAGE_TEXT);
+    setLocalCollection('kids_zone', DEFAULT_KIDS_ZONE);
+    setLocalCollection('resources', ISLAMIC_RESOURCES_DATA);
     setLocalCollection('custom_pages', []);
     setLocalCollection('trial_bookings', DEFAULT_TRIAL_BOOKINGS);
   };

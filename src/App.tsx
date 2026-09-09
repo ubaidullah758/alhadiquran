@@ -51,7 +51,7 @@ export const App: React.FC = () => {
 
   // Apply CMS-managed branding and page SEO metadata without requiring a new deployment.
   useEffect(() => {
-    const branding = siteSettings.stats?.branding;
+    const branding = siteSettings.branding || siteSettings.stats?.branding;
     let link = document.querySelector<HTMLLinkElement>('link[data-cms-favicon]');
     if (!link) { link = document.createElement('link'); link.rel = 'icon'; link.setAttribute('data-cms-favicon', 'true'); document.head.appendChild(link); }
     link.href = branding?.faviconDataUrl || '/favicon.svg';
@@ -69,7 +69,19 @@ export const App: React.FC = () => {
       meta.content = content;
     };
 
-    const description = page?.metaDescription || branding?.metaDescription || '';
+    const description = page?.metaDescription || branding?.metaDescription || siteSettings.tagline || '';
+    if (!page) {
+      let globalMeta = document.head.querySelector<HTMLMetaElement>('meta[data-cms-global-description]');
+      if (!globalMeta) { globalMeta = document.createElement('meta'); globalMeta.name = 'description'; globalMeta.setAttribute('data-cms-global-description', 'true'); document.head.appendChild(globalMeta); }
+      globalMeta.content = description;
+      if (branding?.socialImageUrl) {
+        let globalOg = document.head.querySelector<HTMLMetaElement>('meta[data-cms-global-og]');
+        if (!globalOg) { globalOg = document.createElement('meta'); globalOg.setAttribute('property', 'og:image'); globalOg.setAttribute('data-cms-global-og', 'true'); document.head.appendChild(globalOg); }
+        globalOg.content = branding.socialImageUrl;
+      }
+    } else {
+      document.head.querySelectorAll('[data-cms-global-description],[data-cms-global-og]').forEach(el => el.remove());
+    }
     if (page) setMeta('meta[name="description"]', { name: 'description' }, description);
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[data-cms-seo-canonical]');
@@ -92,11 +104,11 @@ export const App: React.FC = () => {
       setMeta('meta[data-cms-seo][property="og:description"]', { property: 'og:description' }, ogDescription);
       setMeta('meta[data-cms-seo][property="og:type"]', { property: 'og:type' }, 'website');
       setMeta('meta[data-cms-seo][property="og:url"]', { property: 'og:url' }, seo.canonicalUrl?.trim() || window.location.href);
-      setMeta('meta[data-cms-seo][property="og:image"]', { property: 'og:image' }, seo.ogImageUrl || '');
+      setMeta('meta[data-cms-seo][property="og:image"]', { property: 'og:image' }, seo.ogImageUrl || branding?.socialImageUrl || '');
       setMeta('meta[data-cms-seo][name="twitter:card"]', { name: 'twitter:card' }, seo.twitterCard || 'summary_large_image');
       setMeta('meta[data-cms-seo][name="twitter:title"]', { name: 'twitter:title' }, ogTitle);
       setMeta('meta[data-cms-seo][name="twitter:description"]', { name: 'twitter:description' }, ogDescription);
-      setMeta('meta[data-cms-seo][name="twitter:image"]', { name: 'twitter:image' }, seo.ogImageUrl || '');
+      setMeta('meta[data-cms-seo][name="twitter:image"]', { name: 'twitter:image' }, seo.ogImageUrl || branding?.socialImageUrl || '');
     }
 
     document.querySelectorAll('script[data-cms-schema]').forEach(el => el.remove());

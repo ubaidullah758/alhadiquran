@@ -237,6 +237,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   "dailyAyah" JSONB,
   "aboutVision" TEXT,
   "aboutMission" TEXT,
+  branding JSONB DEFAULT '{}'::jsonb,
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -255,7 +256,29 @@ CREATE TABLE IF NOT EXISTS public.contact_settings (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 7. TRIAL BOOKINGS & INQUIRIES TABLE
+-- 7. ISLAMIC RESOURCES TABLE
+CREATE TABLE IF NOT EXISTS public.resources (
+  id TEXT PRIMARY KEY,
+  category TEXT NOT NULL,
+  title TEXT NOT NULL,
+  subtitle TEXT,
+  arabic TEXT,
+  "arabicText" TEXT,
+  transliteration TEXT,
+  translation TEXT,
+  meaning TEXT,
+  content TEXT,
+  reference TEXT,
+  "virtueOrContext" TEXT,
+  benefit TEXT,
+  occasion TEXT,
+  "audioUrl" TEXT,
+  "audioText" TEXT,
+  tags JSONB,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 8. TRIAL BOOKINGS & INQUIRIES TABLE
 CREATE TABLE IF NOT EXISTS public.trial_bookings (
   id TEXT PRIMARY KEY,
   "studentName" TEXT NOT NULL,
@@ -311,6 +334,7 @@ ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.announcements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.resources ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.trial_bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_pages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.cms_settings ENABLE ROW LEVEL SECURITY;
@@ -332,6 +356,9 @@ CREATE POLICY "Allow all access to site_settings" ON public.site_settings FOR AL
 
 CREATE POLICY "Allow public read access to contact_settings" ON public.contact_settings FOR SELECT USING (true);
 CREATE POLICY "Allow all access to contact_settings" ON public.contact_settings FOR ALL USING (true);
+
+CREATE POLICY "Allow public read access to resources" ON public.resources FOR SELECT USING (true);
+CREATE POLICY "Allow all access to resources" ON public.resources FOR ALL USING (true);
 
 CREATE POLICY "Allow public insert and read for trial bookings" ON public.trial_bookings FOR ALL USING (true);
 CREATE POLICY "Allow public read access to site pages" ON public.site_pages FOR SELECT USING (published = true);

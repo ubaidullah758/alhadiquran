@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Settings, 
   Download, 
@@ -51,7 +51,12 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
   const [syncingSupabase, setSyncingSupabase] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
   const [showSqlModal, setShowSqlModal] = useState(false);
-  const [faviconPreview, setFaviconPreview] = useState(siteSettings.stats?.branding?.faviconDataUrl || '');
+  const currentBranding = siteSettings.branding || siteSettings.stats?.branding || {};
+  const [faviconPreview, setFaviconPreview] = useState(currentBranding.faviconDataUrl || '');
+  const [logoUrl, setLogoUrl] = useState(currentBranding.logoUrl || '');
+  const [siteTitle, setSiteTitle] = useState(currentBranding.siteTitle || siteSettings.academyName || 'Al Hadi Quran Academy');
+  const [globalMetaDescription, setGlobalMetaDescription] = useState(currentBranding.metaDescription || siteSettings.tagline || '');
+  const [socialImageUrl, setSocialImageUrl] = useState(currentBranding.socialImageUrl || '');
   const [savingBranding, setSavingBranding] = useState(false);
 
   const handleFaviconUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,20 +71,53 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
     reader.readAsDataURL(file);
   };
 
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.includes('png') && !file.type.includes('jpeg') && !file.type.includes('webp') && !file.type.includes('svg')) {
+      onShowToast('Please choose an SVG, PNG, JPG, or WebP logo.', 'error'); return;
+    }
+    if (file.size > 750 * 1024) { onShowToast('Please keep the logo under 750 KB.', 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = () => setLogoUrl(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  };
+
+  useEffect(() => {
+    const b = siteSettings.branding || siteSettings.stats?.branding || {};
+    setFaviconPreview(b.faviconDataUrl || '');
+    setLogoUrl(b.logoUrl || '');
+    setSiteTitle(b.siteTitle || siteSettings.academyName || 'Al Hadi Quran Academy');
+    setGlobalMetaDescription(b.metaDescription || siteSettings.tagline || '');
+    setSocialImageUrl(b.socialImageUrl || '');
+  }, [siteSettings]);
+
   const handleSaveBranding = async () => {
     setSavingBranding(true);
     try {
-      const branding = { ...(siteSettings.stats?.branding || {}), faviconDataUrl: faviconPreview || undefined };
-      await updateSiteSettings({ stats: { ...siteSettings.stats, branding } });
-      onShowToast('Website icon saved. The browser tab will update automatically.', 'success');
-    } catch (err: any) { onShowToast(err?.message || 'Could not save website icon.', 'error'); }
+      const branding = {
+        ...currentBranding,
+        faviconDataUrl: faviconPreview || undefined,
+        logoUrl: logoUrl.trim() || undefined,
+        siteTitle: siteTitle.trim() || undefined,
+        metaDescription: globalMetaDescription.trim() || undefined,
+        socialImageUrl: socialImageUrl.trim() || undefined
+      };
+      await updateSiteSettings({
+        branding,
+        // Keep the legacy nested branding field populated for older builds.
+        stats: { ...siteSettings.stats, branding }
+      });
+      onShowToast('Website branding saved to the cloud. All visitors will receive the change.', 'success');
+    } catch (err: any) { onShowToast(err?.message || 'Could not save website branding.', 'error'); }
     finally { setSavingBranding(false); }
   };
 
   const handleResetFavicon = async () => {
+    const nextBranding = { ...currentBranding, faviconDataUrl: undefined };
     setFaviconPreview('');
-    await updateSiteSettings({ stats: { ...siteSettings.stats, branding: { ...(siteSettings.stats?.branding || {}), faviconDataUrl: undefined } } });
-    onShowToast('Website icon reset to the default favicon.', 'info');
+    await updateSiteSettings({ branding: nextBranding, stats: { ...siteSettings.stats, branding: nextBranding } });
+    onShowToast('Website icon reset to the default favicon for all visitors.', 'info');
   };
 
   // Test Supabase Connection
@@ -208,10 +246,21 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
   return (
     <div className="space-y-6">
       <div className="bg-white/95 rounded-2xl p-6 border border-emerald-200/80 shadow-xs">
-        <div className="flex items-center gap-2 pb-3 border-b border-slate-100"><Globe2 className="w-5 h-5 text-[#086A47]"/><div><h2 className="text-lg font-extrabold text-[#0E2145]">Website Branding</h2><p className="text-xs text-slate-500 mt-0.5">Change the browser tab icon from the Admin Panel — no Vercel deployment for future changes.</p></div></div>
-        <div className="mt-5 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-          <div className="w-20 h-20 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden">{faviconPreview ? <img src={faviconPreview} alt="Current favicon" className="w-14 h-14 object-contain"/> : <ImageIcon className="w-8 h-8 text-slate-300"/>}</div>
-          <div className="space-y-2"><p className="text-sm font-bold text-[#0E2145]">Browser Tab Icon (Favicon)</p><p className="text-xs text-slate-500">Use a square Hadi/Quran icon. ICO, PNG, JPG or WebP, up to 250 KB.</p><div className="flex flex-wrap gap-2"><label className="px-4 py-2 rounded-xl bg-[#0A9A63] text-white text-xs font-bold cursor-pointer"><input type="file" accept=".ico,.png,.jpg,.jpeg,.webp,image/*" onChange={handleFaviconUpload} className="hidden"/>Upload New Icon</label><button type="button" onClick={handleSaveBranding} disabled={savingBranding} className="px-4 py-2 rounded-xl bg-[#0E2145] text-white text-xs font-bold">{savingBranding ? 'Saving...' : 'Save Icon'}</button><button type="button" onClick={handleResetFavicon} className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Reset Default</button></div></div>
+        <div className="flex items-center gap-2 pb-3 border-b border-slate-100"><Globe2 className="w-5 h-5 text-[#086A47]"/><div><h2 className="text-lg font-extrabold text-[#0E2145]">Website Branding & Global SEO</h2><p className="text-xs text-slate-500 mt-0.5">These settings are stored in Supabase, so changes apply to the website for everyone — no Vercel redeployment.</p></div></div>
+        <div className="mt-5 grid lg:grid-cols-[auto,1fr] gap-6">
+          <div className="w-24 h-24 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden">{faviconPreview ? <img src={faviconPreview} alt="Current website icon" className="w-16 h-16 object-contain"/> : <ImageIcon className="w-8 h-8 text-slate-300"/>}</div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="md:col-span-2">
+              <p className="text-sm font-bold text-[#0E2145]">Browser Tab Icon / Web Icon (Favicon)</p>
+              <p className="text-[11px] text-slate-500 mb-2">Use a square ICO, PNG, JPG or WebP image, up to 250 KB.</p>
+              <div className="flex flex-wrap gap-2"><label className="px-4 py-2 rounded-xl bg-[#0A9A63] text-white text-xs font-bold cursor-pointer"><input type="file" accept=".ico,.png,.jpg,.jpeg,.webp,image/*" onChange={handleFaviconUpload} className="hidden"/>Upload Icon</label><button type="button" onClick={handleResetFavicon} className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Reset Icon</button></div>
+            </div>
+            <label className="text-xs font-bold text-slate-700">Website / Browser Title<input value={siteTitle} onChange={e => setSiteTitle(e.target.value)} placeholder="Al Hadi Quran Academy" className="mt-1 w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"/></label>
+            <div className="text-xs font-bold text-slate-700">Logo URL<input value={logoUrl} onChange={e => setLogoUrl(e.target.value)} placeholder="https://... or /logo.svg" className="mt-1 w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"/><label className="inline-flex mt-2 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold cursor-pointer"><input type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" onChange={handleLogoUpload} className="hidden"/>Upload logo file</label></div>
+            <label className="text-xs font-bold text-slate-700 md:col-span-2">Global Meta Description<textarea rows={2} value={globalMetaDescription} onChange={e => setGlobalMetaDescription(e.target.value)} placeholder="Online Quran classes with certified tutors..." className="mt-1 w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"/><span className="text-[10px] text-slate-500">Used as the default description when a page does not have its own SEO description.</span></label>
+            <label className="text-xs font-bold text-slate-700 md:col-span-2">Default Social Share Image URL<input value={socialImageUrl} onChange={e => setSocialImageUrl(e.target.value)} placeholder="https://www.alhadiquran.com/social-share.jpg" className="mt-1 w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"/></label>
+            <div className="md:col-span-2 flex justify-end"><button type="button" onClick={handleSaveBranding} disabled={savingBranding} className="px-5 py-2.5 rounded-xl bg-[#0E2145] text-white text-xs font-extrabold disabled:opacity-60">{savingBranding ? 'Saving to cloud...' : 'Save Branding & SEO'}</button></div>
+          </div>
         </div>
       </div>
       

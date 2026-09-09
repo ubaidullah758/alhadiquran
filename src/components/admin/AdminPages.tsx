@@ -7,62 +7,29 @@ interface AdminPagesProps { onShowToast: (msg: string, type?: 'success' | 'error
 
 type PageForm = Omit<CustomPage, 'id' | 'updatedAt'>;
 
-const starterCode = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Your Page</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      color: #0E2145;
-      background: #F8FBFF;
-    }
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 60px 24px;
-    }
-    .card {
-      background: white;
-      border-radius: 24px;
-      padding: 40px;
-      box-shadow: 0 10px 30px rgba(14, 33, 69, 0.08);
-    }
-    .button {
-      display: inline-block;
-      padding: 12px 20px;
-      border-radius: 999px;
-      background: #0A9A63;
-      color: white;
-      text-decoration: none;
-      font-weight: 700;
-    }
-  </style>
-</head>
-<body>
-  <main class="container">
-    <section class="card">
-      <p>Al Hadi Quran Academy</p>
-      <h1>Your Page Heading</h1>
-      <p>Create your complete page here with HTML, CSS and JavaScript in one editor.</p>
-      <a class="button" href="/contact">Contact Us</a>
-    </section>
-  </main>
+const starterHtml = `<main class="container">
+  <section class="card">
+    <p>Al Hadi Quran Academy</p>
+    <h1>Your Page Heading</h1>
+    <p>Create your page with clean semantic HTML. Put styling in the CSS tab and interactions in JavaScript.</p>
+    <a class="button" href="/contact">Contact Us</a>
+  </section>
+</main>`;
 
-  <script>
-    console.log('Custom page loaded');
-  </script>
-</body>
-</html>`;
+const starterCss = `* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; color: #0E2145; background: #F8FBFF; }
+.container { max-width: 1100px; margin: 0 auto; padding: 60px 24px; }
+.card { background: white; border-radius: 24px; padding: 40px; box-shadow: 0 10px 30px rgba(14,33,69,.08); }
+.button { display: inline-block; padding: 12px 20px; border-radius: 999px; background: #0A9A63; color: white; text-decoration: none; font-weight: 700; }`;
+
+const starterJs = `document.querySelectorAll('.button').forEach((button) => {
+  button.addEventListener('click', () => console.log('CTA clicked'));
+});`;
 
 const blankPage = (): PageForm => ({
   title: '', slug: '', navLabel: '', parentNavId: '', showInNavigation: false, published: false,
   editorMode: 'code',
-  code: { html: starterCode },
+  code: { html: starterHtml, css: starterCss, js: starterJs },
   seo: {
     canonicalUrl: '', robotsIndex: true, robotsFollow: true, ogTitle: '', ogDescription: '', ogImageUrl: '',
     twitterCard: 'summary_large_image', schemaJsonLd: '', authorName: '', breadcrumbLabel: '', sitemapIncluded: true,
@@ -71,10 +38,14 @@ const blankPage = (): PageForm => ({
   seoTitle: '', metaDescription: '', heroBadge: '', heroHeading: '', heroSubheading: '', heroImageUrl: '', sections: []
 });
 
-const buildPreviewDocument = (source: string) => {
-  const html = source.trim() || '<div style="font-family:Arial;padding:40px"><h1>Live Preview</h1><p>Start writing your page code.</p></div>';
-  if (/<html[\s>]/i.test(html)) return html;
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body>${html}</body></html>`;
+const buildPreviewDocument = (htmlSource: string, cssSource: string, jsSource: string) => {
+  const html = htmlSource.trim() || '<main style="font-family:Arial;padding:40px"><h1>Live Preview</h1><p>Start writing your page.</p></main>';
+  const css = cssSource || '';
+  const js = jsSource || '';
+  if (/<html[\s>]/i.test(html)) {
+    return html.replace(/<head([\s>])/i, `<head$1<style>${css.replace(/<\/style>/gi, '<\\/style>')}</style>`).replace(/<\/body>/i, `<script>${js.replace(/<\/script>/gi, '<\\/script>')}</script></body>`);
+  }
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>${css}</style></head><body>${html}<script>${js.replace(/<\/script>/gi, '<\\/script>')}</script></body></html>`;
 };
 
 const countLines = (text: string) => Math.max(1, text.split('\n').length);
@@ -89,16 +60,19 @@ export const AdminPages: React.FC<AdminPagesProps> = ({ onShowToast }) => {
 
   const editing = useMemo(() => editingId ? customPages.find(p => p.id === editingId) : null, [editingId, customPages]);
   const code = form.code?.html || '';
+  const css = form.code?.css || '';
+  const js = form.code?.js || '';
+  const [codeTab, setCodeTab] = useState<'html' | 'css' | 'js'>('html');
   const seo = form.seo || {};
 
   useEffect(() => {
-    if (!form.code) setForm(prev => ({ ...prev, editorMode: 'code', code: { html: starterCode } }));
+    if (!form.code) setForm(prev => ({ ...prev, editorMode: 'code', code: { html: starterHtml, css: starterCss, js: starterJs } }));
   }, [form.code]);
 
   const loadPage = (page: CustomPage) => {
     setEditingId(page.id);
     const { id, updatedAt, ...data } = page;
-    setForm({ ...blankPage(), ...data, code: page.code || { html: '' }, seo: { ...blankPage().seo, ...(page.seo || {}) } });
+    setForm({ ...blankPage(), ...data, code: { ...blankPage().code, ...(page.code || {}) }, seo: { ...blankPage().seo, ...(page.seo || {}) } });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -138,7 +112,7 @@ export const AdminPages: React.FC<AdminPagesProps> = ({ onShowToast }) => {
         ...form,
         slug,
         editorMode: 'code',
-        code: { html: form.code?.html || '' },
+        code: { html: form.code?.html || '', css: form.code?.css || '', js: form.code?.js || '' },
         seo: { ...form.seo }
       };
       if (editingId) await updateCustomPage(editingId, payload);
@@ -171,16 +145,16 @@ export const AdminPages: React.FC<AdminPagesProps> = ({ onShowToast }) => {
       </div>
 
       <div className="border-t pt-5 space-y-4">
-        <div className="flex items-center justify-between gap-3"><div><h2 className="font-extrabold text-[#0E2145] flex items-center gap-2"><Code2 className="w-5 h-5 text-[#086A47]"/> Full Code Editor</h2><p className="text-[11px] text-slate-500 mt-1">One code container — paste a complete HTML document with CSS and JavaScript included.</p></div><span className="text-[10px] px-2.5 py-1 rounded-full bg-emerald-50 text-[#086A47] font-extrabold">HTML + CSS + JS</span></div>
+        <div className="flex items-center justify-between gap-3"><div><h2 className="font-extrabold text-[#0E2145] flex items-center gap-2"><Code2 className="w-5 h-5 text-[#086A47]"/> HTML / CSS / JavaScript Editor</h2><p className="text-[11px] text-slate-500 mt-1">Design the whole page yourself. Code runs in a sandboxed preview and cannot access the Admin Panel or Supabase credentials.</p></div><span className="text-[10px] px-2.5 py-1 rounded-full bg-emerald-50 text-[#086A47] font-extrabold">3 CODE TABS</span></div>
         <div className="rounded-2xl overflow-hidden border border-slate-800 bg-[#0b1220] shadow-lg">
-          <div className="flex items-center justify-between px-4 py-2.5 bg-[#111827] border-b border-slate-700"><div className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-red-400"/><span className="w-2.5 h-2.5 rounded-full bg-yellow-400"/><span className="w-2.5 h-2.5 rounded-full bg-green-400"/><span className="ml-2 text-[11px] text-slate-300 font-mono">page.html</span></div><span className="text-[10px] text-slate-400">{countLines(code)} lines · {code.length} characters</span></div>
-          <div className="flex min-h-[520px]">
-            <div className="w-11 shrink-0 bg-[#0f172a] text-slate-600 font-mono text-[11px] leading-5 text-right py-4 pr-2 select-none overflow-hidden">{Array.from({ length: countLines(code) }, (_, i) => <div key={i}>{i + 1}</div>)}</div>
-            <textarea spellCheck={false} value={code} onChange={e => setField('code', { html: e.target.value })} className="flex-1 min-h-[520px] resize-y bg-[#0b1220] text-slate-100 font-mono text-[12px] leading-5 p-4 outline-none border-0" placeholder="Paste your complete HTML + CSS + JavaScript here..." />
+          <div className="flex items-center gap-1 px-3 py-2 bg-[#111827] border-b border-slate-700">
+            {(['html','css','js'] as const).map(tab => <button key={tab} type="button" onClick={() => setCodeTab(tab)} className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold ${codeTab === tab ? 'bg-emerald-500 text-white' : 'text-slate-300 hover:bg-slate-700'}`}>{tab.toUpperCase()}</button>)}
+            <span className="ml-auto text-[10px] text-slate-400 font-mono">{countLines(codeTab === 'html' ? code : codeTab === 'css' ? css : js)} lines</span>
           </div>
+          <textarea spellCheck={false} value={codeTab === 'html' ? code : codeTab === 'css' ? css : js} onChange={e => setField('code', { html: code, css, js, [codeTab]: e.target.value })} className="w-full min-h-[520px] resize-y bg-[#0b1220] text-slate-100 font-mono text-[12px] leading-5 p-4 outline-none border-0" placeholder={codeTab === 'html' ? '<main>...</main>' : codeTab === 'css' ? 'body { ... }' : 'document.querySelector(...)'} />
         </div>
-        <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setField('code', { html: starterCode })} className="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Load starter</button><button type="button" onClick={() => setPreviewOpen(v => !v)} className="px-3 py-2 rounded-xl bg-emerald-50 text-[#086A47] text-xs font-bold flex items-center gap-2"><Eye className="w-4 h-4"/>{previewOpen ? 'Hide Preview' : 'Live Preview'}</button></div>
-        {previewOpen && <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white"><div className="px-4 py-2.5 bg-slate-50 border-b text-xs font-bold text-slate-700">Live Preview</div><iframe title="Page code live preview" sandbox="allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation" srcDoc={buildPreviewDocument(code)} className="w-full h-[650px] border-0" /></div>}
+        <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setField('code', { html: starterHtml, css: starterCss, js: starterJs })} className="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Load starter</button><button type="button" onClick={() => setPreviewOpen(v => !v)} className="px-3 py-2 rounded-xl bg-emerald-50 text-[#086A47] text-xs font-bold flex items-center gap-2"><Eye className="w-4 h-4"/>{previewOpen ? 'Hide Preview' : 'Live Preview'}</button></div>
+        {previewOpen && <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white"><div className="px-4 py-2.5 bg-slate-50 border-b text-xs font-bold text-slate-700">Live Preview</div><iframe title="Page code live preview" sandbox="allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation" srcDoc={buildPreviewDocument(code, css, js)} className="w-full h-[650px] border-0" /></div>}
       </div>
 
       <div className="border-t pt-5 space-y-4">

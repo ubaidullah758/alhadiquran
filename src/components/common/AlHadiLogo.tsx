@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useCms } from '../../context/CmsContext';
 
 interface AlHadiLogoProps {
   variant?: 'light' | 'dark' | 'white';
@@ -15,18 +16,8 @@ export const AlHadiLogo: React.FC<AlHadiLogoProps> = ({
   className = '',
   customLogoUrl
 }) => {
-  const [logoSrc, setLogoSrc] = useState<string | null>(customLogoUrl || null);
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('alhadi_custom_logo');
-      if (stored) {
-        setLogoSrc(stored);
-      }
-    } catch (e) {
-      // Ignore localStorage error
-    }
-  }, []);
+  const { siteSettings } = useCms();
+  const logoSrc = customLogoUrl || siteSettings.branding?.logoUrl || siteSettings.stats?.branding?.logoUrl || null;
 
   const heightClasses = {
     sm: 'h-8',

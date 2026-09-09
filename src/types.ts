@@ -231,6 +231,8 @@ export interface CustomPageSection {
 
 export interface CustomPageCode {
   html: string;
+  css?: string;
+  js?: string;
 }
 
 export interface CustomPageSeo {
@@ -272,6 +274,7 @@ export interface CustomPage {
 }
 
 export interface SiteSettings {
+  branding?: SiteBrandingSettings;
   academyName: string;
   tagline: string;
   heroBadge: string;

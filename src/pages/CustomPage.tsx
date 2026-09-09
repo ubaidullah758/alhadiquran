@@ -8,10 +8,14 @@ interface CustomPageProps {
   onOpenTrial: () => void;
 }
 
-const buildCodeDocument = (source: string) => {
-  const html = source.trim() || '<!DOCTYPE html><html><body><div style="font-family:Arial;padding:40px"><h1>Page</h1></div></body></html>';
-  if (/<html[\s>]/i.test(html)) return html;
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body>${html}</body></html>`;
+const buildCodeDocument = (htmlSource: string, cssSource = '', jsSource = '') => {
+  const html = htmlSource.trim() || '<main style="font-family:Arial;padding:40px"><h1>Page</h1></main>';
+  const css = cssSource || '';
+  const js = jsSource || '';
+  if (/<html[\s>]/i.test(html)) {
+    return html.replace(/<head([\s>])/i, `<head$1<style>${css.replace(/<\/style>/gi, '<\\/style>')}</style>`).replace(/<\/body>/i, `<script>${js.replace(/<\/script>/gi, '<\\/script>')}</script></body>`);
+  }
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>${css}</style></head><body>${html}<script>${js.replace(/<\/script>/gi, '<\\/script>')}</script></body></html>`;
 };
 
 export const CustomPage: React.FC<CustomPageProps> = ({ page, onNavigate, onOpenTrial }) => {
@@ -21,7 +25,7 @@ export const CustomPage: React.FC<CustomPageProps> = ({ page, onNavigate, onOpen
         <iframe
           title={page.title}
           sandbox="allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation"
-          srcDoc={buildCodeDocument(page.code?.html || '')}
+          srcDoc={buildCodeDocument(page.code?.html || '', page.code?.css || '', page.code?.js || '')}
           className="block w-full min-h-screen border-0"
         />
       </div>
