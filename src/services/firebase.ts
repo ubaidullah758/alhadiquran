@@ -75,7 +75,13 @@ export const getLocalCollection = <T>(collectionName: string, fallback: T): T =>
 
 export const setLocalCollection = <T>(collectionName: string, data: T): void => {
   try {
-    localStorage.setItem(`${STORAGE_PREFIX}${collectionName}`, JSON.stringify(data));
+    const key = `${STORAGE_PREFIX}${collectionName}`;
+    const serialized = JSON.stringify(data);
+    // Skip no-op writes: sync effects run on every mount, and writing the
+    // same value again triggers storage events in other tabs, which set
+    // state and write back — a ping-pong loop that can hang the page.
+    if (localStorage.getItem(key) === serialized) return;
+    localStorage.setItem(key, serialized);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('alhadi_cms_storage_update', { detail: { collectionName, data } }));
     }

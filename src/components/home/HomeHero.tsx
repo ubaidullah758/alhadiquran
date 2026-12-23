@@ -126,10 +126,11 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ onOpenTrial, onNavigate }) =
 
               
               <button
-                onClick={() => onNavigate('/courses/')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 border-2 border-[#13284E] text-[#13284E] bg-white/90 hover:bg-[#13284E] hover:text-white font-bold text-sm sm:text-base rounded-xl transition-all duration-200 shadow-xs cursor-pointer"
+                onClick={() => onNavigate('/admission/')}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#0E2145] hover:bg-[#176BC4] text-white font-bold text-sm sm:text-base rounded-xl transition-all duration-200 shadow-md cursor-pointer"
               >
-                <span>EXPLORE COURSES</span>
+                <span>APPLY FOR ADMISSION</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
 
@@ -171,6 +172,8 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ onOpenTrial, onNavigate }) =
                   alt="Muslim children happily studying the Holy Quran online on a laptop"
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                   loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     const target = e.currentTarget;

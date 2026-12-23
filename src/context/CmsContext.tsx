@@ -19,15 +19,30 @@ import { TEACHERS_DATA } from '../data/teachersData';
 import { COURSES_DATA } from '../data/coursesData';
 import { TESTIMONIALS_DATA } from '../data/testimonialsData';
 import { ISLAMIC_RESOURCES_DATA } from '../data/resourcesData';
-import { 
-  getLocalCollection, 
-  setLocalCollection, 
-  saveDocumentToFirestore, 
-  deleteDocumentFromFirestore,
-  getStoredAdminUser,
-  loginAdminUser,
-  logoutAdminUser
-} from '../services/firebase';
+import {
+  getLocalCollection,
+  setLocalCollection,
+  getStoredAdminUser
+} from '../services/localStore';
+
+// Firebase SDK is heavy and only needed for admin writes/login, so it is
+// loaded on demand instead of in the main bundle every visitor downloads.
+const saveDocumentToFirestore = async (collectionName: string, docId: string, data: any): Promise<void> => {
+  const m = await import('../services/firebase');
+  return m.saveDocumentToFirestore(collectionName, docId, data);
+};
+const deleteDocumentFromFirestore = async (collectionName: string, docId: string): Promise<void> => {
+  const m = await import('../services/firebase');
+  return m.deleteDocumentFromFirestore(collectionName, docId);
+};
+const loginAdminUser = async (email: string, pass: string) => {
+  const m = await import('../services/firebase');
+  return m.loginAdminUser(email, pass);
+};
+const logoutAdminUser = async (): Promise<void> => {
+  const m = await import('../services/firebase');
+  return m.logoutAdminUser();
+};
 import {
   fetchSupabaseTable,
   fetchSupabaseSetting,
@@ -101,7 +116,7 @@ const DEFAULT_HEADER_NAV: HeaderNavSettings = {
     { id: 'courses', label: 'Courses', path: '/courses/', enabled: true },
     { id: 'teachers', label: 'Teachers', path: '/teachers/', enabled: true },
     { id: 'kids-zone', label: 'Kids', path: '/kids-zone/', enabled: true },
-    { id: 'fee', label: 'Fee Structure', path: '/fees/', enabled: true },
+    { id: 'fee', label: 'Fees', path: '/fees/', enabled: true },
     { id: 'resources', label: 'Resources', path: '/resources/', enabled: true },
     { id: 'about', label: 'About', path: '/about/', enabled: true },
     { id: 'contact', label: 'Contact', path: '/contact/', enabled: true }
@@ -399,7 +414,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           fetchSupabaseSetting<{data: PageTextSettings}>('cms_settings', 'page_text', { data: pageTextSettings }),
           fetchSupabaseSetting<{data: KidsZoneSettings}>('cms_settings', 'kids_zone', { data: kidsZoneSettings }),
           fetchSupabaseTable<IslamicResource[]>('resources', resources),
-          fetchSupabaseTable<TrialBookingRecord[]>('trial_bookings', trialBookings)
+          adminUser ? fetchSupabaseTable<TrialBookingRecord[]>('trial_bookings', trialBookings) : Promise.resolve(trialBookings)
         ]);
 
         if (isMounted) {

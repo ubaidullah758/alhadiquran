@@ -102,7 +102,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyTerms }
               </li>
               <li>
                 <button onClick={() => handleNav('/fees/')} className="hover:text-emerald-400 transition-colors">
-                  Fee Structure
+                  Fees
                 </button>
               </li>
               <li>

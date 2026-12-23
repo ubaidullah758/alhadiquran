@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { FreeTrialModal } from './components/layout/FreeTrialModal';
@@ -8,22 +8,24 @@ import { AdminFloatingBar } from './components/admin/AdminFloatingBar';
 
 // Pages
 import { HomePage } from './pages/HomePage';
-import { CoursesPage } from './pages/CoursesPage';
-import { CourseDetailPage } from './pages/CourseDetailPage';
-import { TeachersPage } from './pages/TeachersPage';
-import { KidsZonePage } from './pages/KidsZonePage';
-import { KidsGamesPage } from './pages/KidsGamesPage';
-import { QuizHubPage } from './pages/QuizHubPage';
-import { WorksheetsPage } from './pages/WorksheetsPage';
-import { ResourcesPage } from './pages/ResourcesPage';
-import { FeesPage } from './pages/FeesPage';
-import { TestimonialsPage } from './pages/TestimonialsPage';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { AdmissionPage } from './pages/AdmissionPage';
-import { AdminPage } from './pages/AdminPage';
-import { CustomPage } from './pages/CustomPage';
 import { useCms } from './context/CmsContext';
+// Code-split every page except Home so first load only downloads what it needs
+const CoursesPage = lazy(() => import('./pages/CoursesPage').then(m => ({ default: m.CoursesPage })));
+const CourseDetailPage = lazy(() => import('./pages/CourseDetailPage').then(m => ({ default: m.CourseDetailPage })));
+const TeachersPage = lazy(() => import('./pages/TeachersPage').then(m => ({ default: m.TeachersPage })));
+const KidsZonePage = lazy(() => import('./pages/KidsZonePage').then(m => ({ default: m.KidsZonePage })));
+const KidsGamesPage = lazy(() => import('./pages/KidsGamesPage').then(m => ({ default: m.KidsGamesPage })));
+const QuizHubPage = lazy(() => import('./pages/QuizHubPage').then(m => ({ default: m.QuizHubPage })));
+const WorksheetsPage = lazy(() => import('./pages/WorksheetsPage').then(m => ({ default: m.WorksheetsPage })));
+const ResourcesPage = lazy(() => import('./pages/ResourcesPage').then(m => ({ default: m.ResourcesPage })));
+const FeesPage = lazy(() => import('./pages/FeesPage').then(m => ({ default: m.FeesPage })));
+const TestimonialsPage = lazy(() => import('./pages/TestimonialsPage').then(m => ({ default: m.TestimonialsPage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
+const AdmissionPage = lazy(() => import('./pages/AdmissionPage').then(m => ({ default: m.AdmissionPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage })));
+const CustomPage = lazy(() => import('./pages/CustomPage').then(m => ({ default: m.CustomPage })));
+
 
 export const App: React.FC = () => {
   const { customPages, siteSettings } = useCms();
@@ -164,7 +166,7 @@ export const App: React.FC = () => {
     // update URL without hard reload
     window.history.pushState({}, '', normalized);
     setCurrentPath(normalized);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   const handleOpenTrial = (courseSlug?: string) => {
@@ -341,7 +343,7 @@ export const App: React.FC = () => {
   if (isAdminRoute) {
     return (
       <div className="min-h-screen bg-slate-100 text-slate-800 font-sans antialiased">
-        {renderRoute()}
+        <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center text-slate-500 text-sm font-medium">Loading…</div>}>{renderRoute()}</Suspense>
       </div>
     );
   }
@@ -358,7 +360,7 @@ export const App: React.FC = () => {
 
       {/* Main Page Area */}
       <main className="flex-1">
-        {renderRoute()}
+        <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center text-slate-500 text-sm font-medium">Loading…</div>}>{renderRoute()}</Suspense>
       </main>
 
       {/* Footer */}

@@ -19,6 +19,8 @@ import {
   AlertCircle,
   Loader2,
   ShieldCheck,
+  Star,
+  Megaphone,
 } from 'lucide-react';
 import { supabaseClient } from '../services/supabase';
 
@@ -40,14 +42,29 @@ const COURSES = [
   'Basic Islamic Studies',
 ] as const;
 
-const CLASSES_PER_WEEK = '5 Days a Week';
+const SCHEDULE_OPTIONS = ['3 Days a Week', '5 Days a Week'] as const;
+
+const TRIAL_OPTIONS = ['Excellent', 'Good', 'Average', 'Not taken yet'] as const;
+
+const HEARD_FROM_OPTIONS = ['Facebook', 'YouTube', 'Google', 'Friend or Family', 'Other'] as const;
+// Fee is flat $60/month for BOTH schedules (owner's instruction, 23 Dec 2026).
 const MONTHLY_FEE = '$60 USD per month';
 
 const BANK = {
   name: 'Allied Bank Limited',
   title: 'Ubaid Ullah',
   iban: 'PK60ABPA0010053150040012',
+  // Number to write alongside the IBAN payment (not JazzCash/EasyPaisa).
+  mobile: '+92 300 4875992',
 };
+
+const PAYPAL = {
+  name: 'Ubaid Ullah',
+  link: 'https://paypal.me/ubaidullah992',
+  display: 'paypal.me/ubaidullah992',
+};
+
+const ACADEMY_WHATSAPP = '923324875992';
 
 const MAX_RECEIPT_BYTES = 5 * 1024 * 1024; // 5 MB
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png'];
@@ -77,8 +94,13 @@ interface FormState {
   whatsapp: string;
   email: string;
   course: string;
+  classesPerWeek: string;
+  joiningDate: string;
   preferredTiming: string;
   timeZone: string;
+  trialFeedback: string;
+  heardFrom: string;
+  paymentMethod: 'Bank Transfer' | 'PayPal' | '';
   paymentStatus: 'Paid' | 'Not Paid Yet' | '';
 }
 
@@ -111,8 +133,13 @@ export const AdmissionPage: React.FC = () => {
     whatsapp: '',
     email: '',
     course: '',
+    classesPerWeek: '',
+    joiningDate: '',
     preferredTiming: '',
     timeZone: TIME_ZONES.find((z) => z.startsWith(detectedZone)) || '',
+    trialFeedback: '',
+    heardFrom: '',
+    paymentMethod: '',
     paymentStatus: '',
   });
   const [receipt, setReceipt] = useState<File | null>(null);
@@ -120,7 +147,7 @@ export const AdmissionPage: React.FC = () => {
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'bank' | 'paypal' | null>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -177,8 +204,22 @@ export const AdmissionPage: React.FC = () => {
       next.email = 'Please enter a valid email address.';
     }
     if (!form.course) next.course = 'Please select a course.';
+    if (!form.classesPerWeek) next.classesPerWeek = 'Please select 3 or 5 days per week.';
+    if (!form.joiningDate) {
+      next.joiningDate = 'Please select your joining date.';
+    } else {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const chosen = new Date(form.joiningDate + 'T00:00:00');
+      if (Number.isNaN(chosen.getTime()) || chosen < today) {
+        next.joiningDate = 'Please choose today or a future date for joining.';
+      }
+    }
     if (!form.preferredTiming.trim()) next.preferredTiming = 'Please enter your preferred class timing.';
     if (!form.timeZone) next.timeZone = 'Please select your time zone.';
+    if (!form.trialFeedback) next.trialFeedback = 'Please tell us how the trial class was.';
+    if (!form.heardFrom) next.heardFrom = 'Please tell us how you heard about us.';
+    if (!form.paymentMethod) next.paymentMethod = 'Please select how you will pay — Bank Transfer or PayPal.';
     if (!form.paymentStatus) next.paymentStatus = 'Please select your payment status.';
     if (form.paymentStatus === 'Paid' && !receipt) {
       next.receipt = 'You selected "Paid" — please upload your payment receipt screenshot.';
@@ -187,18 +228,23 @@ export const AdmissionPage: React.FC = () => {
     return Object.keys(next).length === 0;
   };
 
-  const copyBankDetails = async () => {
+  const copyPaymentDetails = async (method: 'bank' | 'paypal') => {
     const text =
-      `Bank Name: ${BANK.name}\n` +
-      `Account Title: ${BANK.title}\n` +
-      `IBAN: ${BANK.iban}\n` +
-      `Monthly Fee: ${MONTHLY_FEE} (${CLASSES_PER_WEEK})`;
+      method === 'bank'
+        ? `Bank Name: ${BANK.name}\n` +
+          `Account Title: ${BANK.title}\n` +
+          `IBAN: ${BANK.iban}\n` +
+          `Mobile Number: ${BANK.mobile}\n` +
+          `Monthly Fee: ${MONTHLY_FEE}`
+        : `PayPal: ${PAYPAL.link}\n` +
+          `Name: ${PAYPAL.name}\n` +
+          `Monthly Fee: ${MONTHLY_FEE}`;
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      setCopied(method);
+      setTimeout(() => setCopied(null), 2500);
     } catch {
-      setSubmitError('Copy failed on this device. Please copy the bank details manually.');
+      setSubmitError('Copy failed on this device. Please copy the payment details manually.');
     }
   };
 
@@ -253,10 +299,14 @@ export const AdmissionPage: React.FC = () => {
         whatsapp: form.whatsapp.trim(),
         email: form.email.trim(),
         course: form.course,
-        classes_per_week: CLASSES_PER_WEEK,
+        classes_per_week: form.classesPerWeek,
+        joining_date: form.joiningDate,
         preferred_timing: form.preferredTiming.trim(),
         time_zone: form.timeZone,
+        trial_feedback: form.trialFeedback,
+        heard_from: form.heardFrom,
         monthly_fee: MONTHLY_FEE,
+        payment_method: form.paymentMethod,
         payment_status: form.paymentStatus,
         receipt_path: receiptPath,
       });
@@ -291,6 +341,16 @@ export const AdmissionPage: React.FC = () => {
             review your information and contact you shortly on your WhatsApp number.
           </p>
           <p className="mt-4 font-semibold text-[#086A47]">JazakAllah Khair!</p>
+          <a
+            href={`https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent(
+              `Assalamu Alaikum, I have submitted the admission form for ${form.studentName.trim()} (${form.course}, ${form.classesPerWeek}). Please confirm our admission. JazakAllah Khair!`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#0A9A63] px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-emerald-200 transition hover:bg-[#086A47]"
+          >
+            <MessageCircle className="h-5 w-5" /> Confirm on WhatsApp
+          </a>
         </div>
       </div>
     );
@@ -312,8 +372,9 @@ export const AdmissionPage: React.FC = () => {
           </h1>
           <p className="mt-2 text-lg font-semibold text-[#176BC4]">Admission Form</p>
           <p className="mt-3 text-slate-600 max-w-xl mx-auto">
-            1-on-1 live online Quran classes with certified tutors. Fill in the form
-            below and our team will contact you to schedule your classes.
+            1-on-1 live online Quran classes with certified tutors. Please fill in
+            the form below completely — our team will review your application and
+            confirm your admission shortly, InshaAllah.
           </p>
         </div>
 
@@ -418,13 +479,39 @@ export const AdmissionPage: React.FC = () => {
             <h2 className="flex items-center gap-2 text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
               <CalendarDays className="h-5 w-5 text-[#176BC4]" /> Class Schedule
             </h2>
-            <div className="mb-5 flex items-center gap-3 rounded-xl bg-blue-50 border border-blue-100 px-4 py-3">
-              <CalendarDays className="h-5 w-5 text-[#176BC4] shrink-0" />
-              <p className="text-[15px] text-[#0E2145]">
-                Classes per week: <span className="font-bold">{CLASSES_PER_WEEK}</span>
-              </p>
+            <div className="mb-5" data-field-error={!!errors.classesPerWeek}>
+              <span className={labelClass}>Classes per Week *</span>
+              <div className="grid grid-cols-2 gap-3">
+                {SCHEDULE_OPTIONS.map((option) => {
+                  const selected = form.classesPerWeek === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setField('classesPerWeek', option)}
+                      aria-pressed={selected}
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap transition ${
+                        selected
+                          ? 'border-[#176BC4] bg-blue-50 text-[#0E2145] ring-4 ring-blue-100'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
+                      }`}
+                    >
+                      <CalendarDays className="h-4 w-4 shrink-0" /> {option}
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.classesPerWeek && <p className={errorClass}><AlertCircle className="h-4 w-4" />{errors.classesPerWeek}</p>}
             </div>
             <div className="grid sm:grid-cols-2 gap-5">
+              <div data-field-error={!!errors.joiningDate}>
+                <label htmlFor="joiningDate" className={labelClass}>
+                  <span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4 text-[#176BC4]" /> Joining Date *</span>
+                </label>
+                <input id="joiningDate" type="date" min={new Date().toISOString().slice(0, 10)} className={inputClass(errors.joiningDate)} value={form.joiningDate}
+                  onChange={(e) => setField('joiningDate', e.target.value)} />
+                {errors.joiningDate && <p className={errorClass}><AlertCircle className="h-4 w-4" />{errors.joiningDate}</p>}
+              </div>
               <div data-field-error={!!errors.preferredTiming}>
                 <label htmlFor="preferredTiming" className={labelClass}>
                   <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4 text-[#176BC4]" /> Preferred Class Timing *</span>
@@ -449,52 +536,184 @@ export const AdmissionPage: React.FC = () => {
             </div>
           </section>
 
-          {/* 4. Monthly Fee */}
+          {/* 4. Trial Class & How You Heard About Us */}
+          <section>
+            <h2 className="flex items-center gap-2 text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
+              <Star className="h-5 w-5 text-[#176BC4]" /> Trial Class
+            </h2>
+            <div className="mb-5" data-field-error={!!errors.trialFeedback}>
+              <span className={labelClass}>How was the trial class? *</span>
+              <div className="grid grid-cols-2 gap-3">
+                {TRIAL_OPTIONS.map((option) => {
+                  const selected = form.trialFeedback === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setField('trialFeedback', option)}
+                      aria-pressed={selected}
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap transition ${
+                        selected
+                          ? 'border-[#176BC4] bg-blue-50 text-[#0E2145] ring-4 ring-blue-100'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.trialFeedback && <p className={errorClass}><AlertCircle className="h-4 w-4" />{errors.trialFeedback}</p>}
+            </div>
+            <div data-field-error={!!errors.heardFrom}>
+              <span className={labelClass}>
+                <span className="inline-flex items-center gap-1"><Megaphone className="h-4 w-4 text-[#176BC4]" /> How did you hear about us? *</span>
+              </span>
+              <div className="flex flex-wrap gap-3">
+                {HEARD_FROM_OPTIONS.map((option) => {
+                  const selected = form.heardFrom === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setField('heardFrom', option)}
+                      aria-pressed={selected}
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-[15px] font-semibold whitespace-nowrap transition ${
+                        selected
+                          ? 'border-[#176BC4] bg-blue-50 text-[#0E2145] ring-4 ring-blue-100'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.heardFrom && <p className={errorClass}><AlertCircle className="h-4 w-4" />{errors.heardFrom}</p>}
+            </div>
+          </section>
+
+          {/* 5. Monthly Fee */}
           <section>
             <div className="rounded-2xl bg-[#0E2145] px-6 py-6 text-center text-white">
               <p className="text-sm font-semibold uppercase tracking-wider text-blue-200">Monthly Tuition Fee</p>
               <p className="mt-1 text-4xl font-extrabold">$60 <span className="text-lg font-semibold">USD / month</span></p>
-              <p className="mt-1 text-blue-100">for {CLASSES_PER_WEEK.toLowerCase()}</p>
+              <p className="mt-1 text-blue-100">flat fee — same for 3 or 5 days a week</p>
             </div>
           </section>
 
-          {/* 5. Bank Payment Details */}
+          {/* 6. Payment Method & Details */}
           <section>
             <h2 className="flex items-center gap-2 text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
-              <Landmark className="h-5 w-5 text-[#176BC4]" /> Bank Payment Details
+              <Landmark className="h-5 w-5 text-[#176BC4]" /> Payment Details
             </h2>
-            <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-emerald-50 p-6">
-              <dl className="space-y-3 text-[15px]">
-                <div className="flex flex-wrap justify-between gap-2">
-                  <dt className="font-semibold text-slate-500">Bank Name</dt>
-                  <dd className="font-bold text-[#0E2145]">{BANK.name}</dd>
-                </div>
-                <div className="flex flex-wrap justify-between gap-2">
-                  <dt className="font-semibold text-slate-500">Account Title</dt>
-                  <dd className="font-bold text-[#0E2145]">{BANK.title}</dd>
-                </div>
-                <div className="flex flex-wrap justify-between gap-2">
-                  <dt className="font-semibold text-slate-500">IBAN</dt>
-                  <dd className="font-bold text-[#0E2145] tracking-wide break-all">{BANK.iban}</dd>
-                </div>
-              </dl>
-              <button
-                type="button"
-                onClick={copyBankDetails}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#176BC4] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#12579e]"
-              >
-                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                {copied ? 'Copied!' : 'Copy Bank Details'}
-              </button>
-              <p className="mt-4 text-sm text-slate-600">
-                Please transfer the monthly fee to the account above and upload your
-                payment receipt below. If you have not paid yet, you can still submit
-                your admission application.
-              </p>
+            <div className="mb-5" data-field-error={!!errors.paymentMethod}>
+              <span className={labelClass}>How will you pay? *</span>
+              <div className="grid grid-cols-2 gap-3">
+                {(['Bank Transfer', 'PayPal'] as const).map((method) => {
+                  const selected = form.paymentMethod === method;
+                  return (
+                    <button
+                      key={method}
+                      type="button"
+                      onClick={() => setField('paymentMethod', method)}
+                      aria-pressed={selected}
+                      className={`rounded-xl border px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap transition ${
+                        selected
+                          ? 'border-[#176BC4] bg-blue-50 text-[#0E2145] ring-4 ring-blue-100'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
+                      }`}
+                    >
+                      {method}
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.paymentMethod && <p className={errorClass}><AlertCircle className="h-4 w-4" />{errors.paymentMethod}</p>}
             </div>
+
+            {form.paymentMethod === 'PayPal' ? (
+              <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-emerald-50 p-6">
+                <dl className="space-y-3 text-[15px]">
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-semibold text-slate-500">PayPal</dt>
+                    <dd className="font-bold text-[#0E2145]">
+                      <a href={PAYPAL.link} target="_blank" rel="noopener noreferrer" className="text-[#176BC4] underline break-all">
+                        {PAYPAL.display}
+                      </a>
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-semibold text-slate-500">Name</dt>
+                    <dd className="font-bold text-[#0E2145]">{PAYPAL.name}</dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-semibold text-slate-500">Monthly Fee</dt>
+                    <dd className="font-bold text-[#0E2145]">{MONTHLY_FEE}</dd>
+                  </div>
+                </dl>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <a
+                    href={PAYPAL.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#176BC4] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#12579e]"
+                  >
+                    Pay with PayPal
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => copyPaymentDetails('paypal')}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#176BC4] bg-white px-5 py-2.5 text-sm font-bold text-[#176BC4] shadow-sm transition hover:bg-blue-50"
+                  >
+                    {copied === 'paypal' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    {copied === 'paypal' ? 'Copied!' : 'Copy PayPal Details'}
+                  </button>
+                </div>
+                <p className="mt-4 text-sm text-slate-600">
+                  Please send the monthly fee via PayPal and upload your payment
+                  receipt below. If you have not paid yet, you can still submit
+                  your admission application.
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-emerald-50 p-6">
+                <dl className="space-y-3 text-[15px]">
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-semibold text-slate-500">Bank Name</dt>
+                    <dd className="font-bold text-[#0E2145]">{BANK.name}</dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-semibold text-slate-500">Account Title</dt>
+                    <dd className="font-bold text-[#0E2145]">{BANK.title}</dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-semibold text-slate-500">IBAN</dt>
+                    <dd className="font-bold text-[#0E2145] tracking-wide break-all">{BANK.iban}</dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-semibold text-slate-500">Mobile Number</dt>
+                    <dd className="font-bold text-[#0E2145] tracking-wide">{BANK.mobile}</dd>
+                  </div>
+                </dl>
+                <button
+                  type="button"
+                  onClick={() => copyPaymentDetails('bank')}
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#176BC4] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#12579e]"
+                >
+                  {copied === 'bank' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {copied === 'bank' ? 'Copied!' : 'Copy Bank Details'}
+                </button>
+                <p className="mt-4 text-sm text-slate-600">
+                  Please transfer the monthly fee to the account above and upload your
+                  payment receipt below. If you have not paid yet, you can still submit
+                  your admission application.
+                </p>
+              </div>
+            )}
           </section>
 
-          {/* 6. Payment Confirmation */}
+          {/* 7. Payment Confirmation */}
           <section>
             <h2 className="flex items-center gap-2 text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
               <ShieldCheck className="h-5 w-5 text-[#176BC4]" /> Payment Confirmation

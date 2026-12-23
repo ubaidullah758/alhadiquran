@@ -49,6 +49,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileKidsOpen, setMobileKidsOpen] = useState(false);
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
   const [kidsDropdownOpen, setKidsDropdownOpen] = useState(false);
+  const [moreDropdownOpen, setMoreDropdownOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [prayerModalOpen, setPrayerModalOpen] = useState(false);
@@ -67,9 +69,29 @@ export const Header: React.FC<HeaderProps> = ({
     const item = getNavItem(id);
     return item ? item.enabled : true;
   };
+  // Display-shortening map: long CMS/course/page names wrap into 3 lines in
+  // the nav and look bad, so known long labels are shown short. CMS
+  // enable/disable still works exactly as before.
+  const SHORT_LABELS: Record<string, string> = {
+    'fee structure': 'Fees',
+    'arabic alphabet adventure': 'Arabic Alphabet',
+    'our teachers': 'Teachers',
+    'meet our teachers': 'Teachers',
+    'contact us': 'Contact',
+    'about us': 'About',
+    'islamic resources': 'Resources',
+    'quran courses': 'Courses',
+    'our courses': 'Courses',
+    'kids zone': 'Kids Zone',
+    'noorani qaida course': 'Noorani Qaida',
+    'tajweed-ul-quran course': 'Tajweed-ul-Quran',
+    'hifz-ul-quran (memorization)': 'Hifz-ul-Quran',
+  };
+  const shortLabel = (label: string) => SHORT_LABELS[label.trim().toLowerCase()] || label;
+
   const getNavLabel = (id: string, defaultLabel: string) => {
     const item = getNavItem(id);
-    return item?.label || defaultLabel;
+    return shortLabel(item?.label || defaultLabel);
   };
 
   const handleCtaClick = () => {
@@ -85,10 +107,17 @@ export const Header: React.FC<HeaderProps> = ({
   const resourcesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const next = window.scrollY > 20;
+        setIsScrolled(prev => (prev === next ? prev : next));
+      });
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -111,7 +140,9 @@ export const Header: React.FC<HeaderProps> = ({
     setMobileMenuOpen(false);
     setCoursesDropdownOpen(false);
     setResourcesDropdownOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setKidsDropdownOpen(false);
+    setMoreDropdownOpen(false);
+    window.scrollTo(0, 0);
   };
 
   const isCurrent = (path: string) => {
@@ -153,7 +184,7 @@ export const Header: React.FC<HeaderProps> = ({
 
               <div className="hidden md:flex items-center gap-1.5 text-emerald-100/80">
                 <MapPin className="w-3.5 h-3.5 text-emerald-300" />
-                <span>Worldwide Virtual Classes (UK, USA, CA, UAE, AU)</span>
+                <span className="whitespace-nowrap">Worldwide Classes (UK, USA, CA, UAE, AU)</span>
               </div>
             </div>
 
@@ -176,18 +207,9 @@ export const Header: React.FC<HeaderProps> = ({
                 className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] transition-colors cursor-pointer shadow-2xs"
               >
                 <Clock className="w-3 h-3" />
-                <span>Today Prayer Time</span>
+                <span className="whitespace-nowrap">Prayer Time</span>
               </button>
 
-              {/* Direct Admin Access */}
-              <button
-                onClick={() => handleLinkClick('/admin/')}
-                className="p-1 rounded-md text-emerald-200 hover:text-white hover:bg-emerald-700/50 transition-colors cursor-pointer"
-                title="Admin Portal"
-                aria-label="Admin Portal"
-              >
-                <Shield className="w-3.5 h-3.5" />
-              </button>
             </div>
 
           </div>
@@ -230,7 +252,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* 3. Main Navigation Header (Exact clean structure from Screenshot 1) */}
       <header className={`sticky top-0 z-40 w-full transition-all duration-200 ${
-        isScrolled ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-emerald-100 py-2.5' : 'bg-white border-b border-emerald-100/80 py-3.5'
+        isScrolled ? 'bg-white shadow-sm border-b border-emerald-100 py-2.5' : 'bg-white border-b border-emerald-100/80 py-3.5'
       }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           
@@ -244,12 +266,12 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {/* Desktop Navigation Bar - Dynamically Controlled by Header & Navigation Manager */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-[13.5px] font-medium text-slate-700">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 text-[13px] font-medium text-slate-700">
             
             {/* 1. Home */}
             <button
               onClick={() => handleLinkClick('/')}
-              className={`px-3 py-2 rounded-lg transition-colors cursor-pointer ${
+              className={`px-2.5 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                 isCurrent('/') && currentPath === '/' ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'hover:text-[#0A9A63] hover:bg-slate-50'
               }`}
             >
@@ -265,7 +287,7 @@ export const Header: React.FC<HeaderProps> = ({
                     setResourcesDropdownOpen(false);
                   }}
                   onMouseEnter={() => setCoursesDropdownOpen(true)}
-                  className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-colors cursor-pointer ${
+                  className={`flex items-center gap-1 px-2.5 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                     isCurrent('/courses') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'hover:text-[#0A9A63] hover:bg-slate-50'
                   }`}
                   aria-expanded={coursesDropdownOpen}
@@ -299,8 +321,8 @@ export const Header: React.FC<HeaderProps> = ({
                             {getCourseIcon(course.iconName)}
                           </div>
                           <div>
-                            <p className="text-xs font-semibold text-slate-800 group-hover:text-[#0A9A63]">
-                              {course.title}
+                            <p className="text-xs font-semibold text-slate-800 group-hover:text-[#0A9A63] whitespace-nowrap overflow-hidden text-ellipsis">
+                              {shortLabel(course.title)}
                             </p>
                             <p className="text-[11px] text-slate-500 line-clamp-1">
                               {course.subtitle}
@@ -311,7 +333,7 @@ export const Header: React.FC<HeaderProps> = ({
                       {customCoursePages.map((page) => (
                         <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left flex items-start gap-3 p-2 rounded-xl hover:bg-emerald-50/70 transition-colors group cursor-pointer border-t border-slate-100">
                           <div className="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0 mt-0.5"><FileText className="w-4 h-4 text-[#0A9A63]"/></div>
-                          <div><p className="text-xs font-semibold text-slate-800 group-hover:text-[#0A9A63]">{page.navLabel || page.title}</p><p className="text-[11px] text-slate-500 line-clamp-1">Custom page</p></div>
+                          <div><p className="text-xs font-semibold text-slate-800 group-hover:text-[#0A9A63] whitespace-nowrap overflow-hidden text-ellipsis">{shortLabel(page.navLabel || page.title)}</p><p className="text-[11px] text-slate-500 line-clamp-1">Custom page</p></div>
                         </button>
                       ))}
                     </div>
@@ -324,7 +346,7 @@ export const Header: React.FC<HeaderProps> = ({
             {isNavEnabled('teachers') && (
               <button
                 onClick={() => handleLinkClick('/teachers/')}
-                className={`px-3 py-2 rounded-lg transition-colors cursor-pointer ${
+                className={`px-2.5 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                   isCurrent('/teachers') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'hover:text-[#0A9A63] hover:bg-slate-50'
                 }`}
               >
@@ -332,116 +354,52 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            {/* 4. Kids */}
-            {isNavEnabled('kids-zone') && (customKidsPages.length ? (
-              <div className="relative">
-                <button onClick={() => setKidsDropdownOpen(!kidsDropdownOpen)} className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-colors cursor-pointer ${isCurrent('/kids-zone') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'hover:text-[#0A9A63] hover:bg-slate-50'}`}>
-                  <span>{getNavLabel('kids-zone', 'Kids')}</span><ChevronDown className="w-3.5 h-3.5 text-slate-400"/>
-                </button>
-                {kidsDropdownOpen && <div className="absolute top-full left-0 mt-1.5 w-64 bg-white rounded-2xl shadow-xl border border-emerald-100 p-2.5 z-50">
-                  <button onClick={() => handleLinkClick('/kids-zone/')} className="w-full text-left px-3 py-2 text-xs font-bold text-[#086A47] rounded-lg hover:bg-emerald-50">Kids Zone →</button>
-                  {customKidsPages.map(page => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 rounded-lg">{page.navLabel || page.title}</button>)}
-                </div>}
-              </div>
-            ) : (
-              <button onClick={() => handleLinkClick('/kids-zone/')} className={`px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${isCurrent('/kids-zone') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'hover:text-[#0A9A63] hover:bg-slate-50'}`}><span>{getNavLabel('kids-zone', 'Kids')}</span><span className="text-[10px] font-bold px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded-full border border-amber-200">Fun</span></button>
-            ))}
-
             {/* 5. Fee Structure */}
             {isNavEnabled('fee') && (
               <button
                 onClick={() => handleLinkClick('/fees/')}
-                className={`px-3 py-2 rounded-lg transition-colors cursor-pointer ${
+                className={`px-2.5 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                   isCurrent('/fees') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'hover:text-[#0A9A63] hover:bg-slate-50'
                 }`}
               >
-                {getNavLabel('fee', 'Fee Structure')}
+                {getNavLabel('fee', 'Fees')}
               </button>
             )}
 
-            {/* 6. Resources */}
-            {isNavEnabled('resources') && (
-              <div className="relative" ref={resourcesRef}>
-                <button
-                  onClick={() => {
-                    setResourcesDropdownOpen(!resourcesDropdownOpen);
-                    setCoursesDropdownOpen(false);
-                  }}
-                  onMouseEnter={() => setResourcesDropdownOpen(true)}
-                  className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-colors cursor-pointer ${
-                    isCurrent('/resources') || isCurrent('/worksheets') || isCurrent('/quiz') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'hover:text-[#0A9A63] hover:bg-slate-50'
-                  }`}
-                  aria-expanded={resourcesDropdownOpen}
-                >
-                  <span>{getNavLabel('resources', 'Resources')}</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${resourcesDropdownOpen ? 'rotate-180 text-[#0A9A63]' : 'text-slate-400'}`} />
-                </button>
-
-                {resourcesDropdownOpen && (
-                  <div
-                    onMouseLeave={() => setResourcesDropdownOpen(false)}
-                    className="absolute top-full left-0 mt-1.5 w-64 bg-white rounded-2xl shadow-xl border border-emerald-100 p-2.5 animate-fadeIn z-50 space-y-0.5"
-                  >
-                    <button
-                      onClick={() => handleLinkClick('/resources/')}
-                      className="w-full text-left px-3 py-2 text-xs font-bold text-[#086A47] hover:bg-emerald-50 rounded-lg flex items-center justify-between border-b border-slate-100 pb-2 mb-1"
-                    >
-                      <span>Complete Islamic Library</span>
-                      <span>→</span>
-                    </button>
-                    <button onClick={() => handleLinkClick('/resources/duas/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
-                      <Bookmark className="w-3.5 h-3.5 text-[#0A9A63]" /> Daily Masnoon Duas
-                    </button>
-                    <button onClick={() => handleLinkClick('/resources/hadith/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
-                      <BookOpen className="w-3.5 h-3.5 text-[#176BC4]" /> 40 Hadith Collection
-                    </button>
-                    <button onClick={() => handleLinkClick('/resources/salah/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
-                      <Activity className="w-3.5 h-3.5 text-[#0A9A63]" /> Salah & Wudu Guide
-                    </button>
-                    <button onClick={() => handleLinkClick('/resources/seerah/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
-                      <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" /> Seerah of Prophet (ﷺ)
-                    </button>
-                    <button onClick={() => handleLinkClick('/resources/ramadan/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
-                      <Moon className="w-3.5 h-3.5 text-indigo-600" /> Ramadan & Fasting Guide
-                    </button>
-                    <button onClick={() => handleLinkClick('/worksheets/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2 border-t border-slate-100 pt-1.5">
-                      <FileText className="w-3.5 h-3.5 text-emerald-600" /> Downloadable Worksheets
-                    </button>
-                    <button onClick={() => handleLinkClick('/quiz/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2">
-                      <HelpCircle className="w-3.5 h-3.5 text-amber-500" /> Interactive Islamic Quiz
-                    </button>
-                    {customResourcePages.map((page) => (
-                      <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2 border-t border-slate-100"><FileText className="w-3.5 h-3.5 text-emerald-600" /> {page.navLabel || page.title}</button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* CMS-created top-level pages */}
-            {customTopPages.map((page) => (
-              <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className={`px-3 py-2 rounded-lg transition-colors cursor-pointer ${isCurrent(`/${page.slug}`) ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'hover:text-[#0A9A63] hover:bg-slate-50'}`}>
-                {page.navLabel || page.title}
-              </button>
-            ))}
-
-            {/* 7. About */}
-            {isNavEnabled('about') && (
+            {/* More: Kids, Resources, About + CMS pages grouped to keep nav short */}
+            <div className="relative">
               <button
-                onClick={() => handleLinkClick('/about/')}
-                className={`px-3 py-2 rounded-lg transition-colors cursor-pointer ${
-                  isCurrent('/about') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'hover:text-[#0A9A63] hover:bg-slate-50'
+                onClick={() => { setMoreDropdownOpen(!moreDropdownOpen); setCoursesDropdownOpen(false); }}
+                onMouseEnter={() => setMoreDropdownOpen(true)}
+                className={`flex items-center gap-1 px-2.5 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  isCurrent('/kids-zone') || isCurrent('/resources') || isCurrent('/worksheets') || isCurrent('/quiz') || isCurrent('/about') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'hover:text-[#0A9A63] hover:bg-slate-50'
                 }`}
+                aria-expanded={moreDropdownOpen}
               >
-                {getNavLabel('about', 'About')}
+                <span>More</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${moreDropdownOpen ? 'rotate-180 text-[#0A9A63]' : 'text-slate-400'}`} />
               </button>
-            )}
+              {moreDropdownOpen && (
+                <div onMouseLeave={() => setMoreDropdownOpen(false)} className="absolute top-full right-0 mt-1.5 w-64 bg-white rounded-2xl shadow-xl border border-emerald-100 p-2.5 animate-fadeIn z-50 space-y-0.5">
+                  {isNavEnabled('kids-zone') && <button onClick={() => handleLinkClick('/kids-zone/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2 whitespace-nowrap overflow-hidden text-ellipsis"><Smile className="w-3.5 h-3.5 text-amber-500" /> {getNavLabel('kids-zone', 'Kids Zone')}</button>}
+                  {customKidsPages.map(page => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2 whitespace-nowrap overflow-hidden text-ellipsis"><FileText className="w-3.5 h-3.5 text-emerald-600" /> {shortLabel(page.navLabel || page.title)}</button>)}
+                  {isNavEnabled('resources') && <>
+                    <button onClick={() => handleLinkClick('/resources/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2 whitespace-nowrap overflow-hidden text-ellipsis"><BookOpen className="w-3.5 h-3.5 text-[#176BC4]" /> {getNavLabel('resources', 'Resources')}</button>
+                    <button onClick={() => handleLinkClick('/worksheets/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2 whitespace-nowrap overflow-hidden text-ellipsis"><FileText className="w-3.5 h-3.5 text-emerald-600" /> Worksheets</button>
+                    <button onClick={() => handleLinkClick('/quiz/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2 whitespace-nowrap overflow-hidden text-ellipsis"><HelpCircle className="w-3.5 h-3.5 text-amber-500" /> Islamic Quiz</button>
+                  </>}
+                  {customResourcePages.map(page => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2 whitespace-nowrap overflow-hidden text-ellipsis"><FileText className="w-3.5 h-3.5 text-emerald-600" /> {shortLabel(page.navLabel || page.title)}</button>)}
+                  {isNavEnabled('about') && <button onClick={() => handleLinkClick('/about/')} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2 whitespace-nowrap overflow-hidden text-ellipsis"><Users className="w-3.5 h-3.5 text-[#0A9A63]" /> {getNavLabel('about', 'About')}</button>}
+                  {customTopPages.map(page => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2 whitespace-nowrap overflow-hidden text-ellipsis"><FileText className="w-3.5 h-3.5 text-emerald-600" /> {shortLabel(page.navLabel || page.title)}</button>)}
+                </div>
+              )}
+            </div>
 
             {/* 8. Contact */}
             {isNavEnabled('contact') && (
               <button
                 onClick={() => handleLinkClick('/contact/')}
-                className={`px-3 py-2 rounded-lg transition-colors cursor-pointer ${
+                className={`px-2.5 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                   isCurrent('/contact') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'hover:text-[#0A9A63] hover:bg-slate-50'
                 }`}
               >
@@ -454,8 +412,14 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Action Buttons: Free Trial CTA */}
           <div className="flex items-center gap-2.5">
             <button
+              onClick={() => handleLinkClick('/admission/')}
+              className={`inline-flex items-center justify-center px-4 sm:px-5 py-2.5 text-white text-xs sm:text-sm font-bold rounded-full shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer ${isCurrent('/admission') ? 'bg-[#086A47]' : 'bg-[#0E2145] hover:bg-[#176BC4]'}`}
+            >
+              Admission
+            </button>
+            <button
               onClick={handleCtaClick}
-              className="inline-flex items-center justify-center px-5 py-2.5 bg-[#0A9A63] hover:bg-[#086A47] text-white text-xs sm:text-sm font-bold rounded-full shadow-sm hover:shadow-md transition-all duration-200 border border-emerald-500/30 cursor-pointer"
+              className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 bg-[#0A9A63] hover:bg-[#086A47] text-white text-xs sm:text-sm font-bold rounded-full shadow-sm hover:shadow-md transition-all duration-200 border border-emerald-500/30 cursor-pointer"
             >
               {headerNavSettings?.ctaButtonText || 'Free Trial'}
             </button>
@@ -495,7 +459,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* 1. Home */}
             <button
               onClick={() => handleLinkClick('/')}
-              className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium ${
+              className={`w-full text-left px-3 py-2.5 rounded-xl text-[13.5px] font-medium whitespace-nowrap overflow-hidden text-ellipsis ${
                 isCurrent('/') && currentPath === '/' ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'text-slate-800'
               }`}
             >
@@ -507,7 +471,7 @@ export const Header: React.FC<HeaderProps> = ({
               <div>
                 <button
                   onClick={() => setMobileCoursesOpen(!mobileCoursesOpen)}
-                  className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-800 flex items-center justify-between"
+                  className="w-full text-left px-3 py-2.5 rounded-xl text-[13.5px] font-medium whitespace-nowrap overflow-hidden text-ellipsis text-slate-800 flex items-center justify-between"
                 >
                   <span>{getNavLabel('courses', 'Courses')}</span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileCoursesOpen ? 'rotate-180' : ''}`} />
@@ -525,13 +489,13 @@ export const Header: React.FC<HeaderProps> = ({
                       <button
                         key={c.slug}
                         onClick={() => handleLinkClick(`/courses/${c.slug}/`)}
-                        className="w-full text-left py-1.5 text-xs text-slate-700 hover:text-[#0A9A63] flex items-center gap-2"
+                        className="w-full text-left py-1.5 text-xs text-slate-700 hover:text-[#0A9A63] whitespace-nowrap overflow-hidden text-ellipsis flex items-center gap-2"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                        <span className="truncate">{c.title}</span>
+                        <span className="truncate">{shortLabel(c.title)}</span>
                       </button>
                     ))}
-                    {customCoursePages.map(page => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left py-1.5 text-xs text-slate-700 hover:text-[#0A9A63]">{page.navLabel || page.title}</button>)}
+                    {customCoursePages.map(page => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left py-1.5 text-xs text-slate-700 hover:text-[#0A9A63] whitespace-nowrap overflow-hidden text-ellipsis">{shortLabel(page.navLabel || page.title)}</button>)}
                   </div>
                 )}
               </div>
@@ -541,7 +505,7 @@ export const Header: React.FC<HeaderProps> = ({
             {isNavEnabled('teachers') && (
               <button
                 onClick={() => handleLinkClick('/teachers/')}
-                className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium ${
+                className={`w-full text-left px-3 py-2.5 rounded-xl text-[13.5px] font-medium whitespace-nowrap overflow-hidden text-ellipsis ${
                   isCurrent('/teachers') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'text-slate-800'
                 }`}
               >
@@ -549,76 +513,53 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            {/* 4. Kids */}
-            {isNavEnabled('kids-zone') && (customKidsPages.length ? (
-              <div>
-                <button onClick={() => setMobileKidsOpen(!mobileKidsOpen)} className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between ${isCurrent('/kids-zone') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'text-slate-800'}`}><span>{getNavLabel('kids-zone', 'Kids')}</span><ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileKidsOpen ? 'rotate-180' : ''}`}/></button>
-                {mobileKidsOpen && <div className="pl-4 pr-2 py-1 space-y-1 bg-slate-50 rounded-xl my-1 border border-slate-100"><button onClick={() => handleLinkClick('/kids-zone/')} className="w-full text-left py-1.5 text-xs font-bold text-[#086A47]">Kids Zone →</button>{customKidsPages.map(page => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left py-1.5 text-xs text-slate-700">{page.navLabel || page.title}</button>)}</div>}
-              </div>
-            ) : (
-              <button onClick={() => handleLinkClick('/kids-zone/')} className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between ${isCurrent('/kids-zone') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'text-slate-800'}`}><span>{getNavLabel('kids-zone', 'Kids')}</span><span className="text-[10px] font-bold px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full">Fun Games & Duas</span></button>
-            ))}
-
             {/* 5. Fee Structure */}
             {isNavEnabled('fee') && (
               <button
                 onClick={() => handleLinkClick('/fees/')}
-                className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium ${
+                className={`w-full text-left px-3 py-2.5 rounded-xl text-[13.5px] font-medium whitespace-nowrap overflow-hidden text-ellipsis ${
                   isCurrent('/fees') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'text-slate-800'
                 }`}
               >
-                {getNavLabel('fee', 'Fee Structure')}
+                {getNavLabel('fee', 'Fees')}
               </button>
             )}
 
-            {/* 6. Resources Accordion */}
-            {isNavEnabled('resources') && (
-              <div>
-                <button
-                  onClick={() => setMobileResourcesOpen(!mobileResourcesOpen)}
-                  className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-800 flex items-center justify-between"
-                >
-                  <span>{getNavLabel('resources', 'Resources')}</span>
-                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileResourcesOpen ? 'rotate-180' : ''}`} />
-                </button>
+            {/* Admission */}
+            <button
+              onClick={() => handleLinkClick('/admission/')}
+              className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold ${isCurrent('/admission') ? 'bg-[#086A47] text-white' : 'bg-[#0E2145] text-white'}`}
+            >
+              Admission Form
+            </button>
 
-                {mobileResourcesOpen && (
-                  <div className="pl-4 pr-2 py-1 space-y-1 bg-slate-50 rounded-xl my-1 border border-slate-100">
-                    <button onClick={() => handleLinkClick('/resources/')} className="w-full text-left py-1.5 text-xs font-bold text-[#086A47]">
-                      Complete Resource Library →
-                    </button>
-                    <button onClick={() => handleLinkClick('/resources/duas/')} className="w-full text-left py-1.5 text-xs text-slate-700">Daily Duas</button>
-                    <button onClick={() => handleLinkClick('/resources/hadith/')} className="w-full text-left py-1.5 text-xs text-slate-700">40 Hadith</button>
-                    <button onClick={() => handleLinkClick('/resources/salah/')} className="w-full text-left py-1.5 text-xs text-slate-700">Salah Guide</button>
-                    <button onClick={() => handleLinkClick('/resources/ramadan/')} className="w-full text-left py-1.5 text-xs text-slate-700">Ramadan Guide</button>
-                    <button onClick={() => handleLinkClick('/worksheets/')} className="w-full text-left py-1.5 text-xs text-slate-700">Worksheets</button>
-                    <button onClick={() => handleLinkClick('/quiz/')} className="w-full text-left py-1.5 text-xs text-slate-700">Interactive Quiz</button>
-                    {customResourcePages.map((page) => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left py-1.5 text-xs text-slate-700">{page.navLabel || page.title}</button>)}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* CMS-created top-level pages */}
-            {customTopPages.map((page) => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium ${isCurrent(`/${page.slug}`) ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'text-slate-800'}`}>{page.navLabel || page.title}</button>)}
-
-            {/* 7. About */}
-            {isNavEnabled('about') && (
-              <button
-                onClick={() => handleLinkClick('/about/')}
-                className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium ${
-                  isCurrent('/about') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'text-slate-800'
-                }`}
-              >
-                {getNavLabel('about', 'About')}
+            {/* More: Kids, Resources, About + CMS pages grouped */}
+            <div>
+              <button onClick={() => setMobileMoreOpen(!mobileMoreOpen)} className="w-full text-left px-3 py-2.5 rounded-xl text-[13.5px] font-medium whitespace-nowrap overflow-hidden text-ellipsis text-slate-800 flex items-center justify-between">
+                <span>More</span>
+                <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileMoreOpen ? 'rotate-180' : ''}`} />
               </button>
-            )}
+              {mobileMoreOpen && (
+                <div className="pl-4 pr-2 py-1 space-y-1 bg-slate-50 rounded-xl my-1 border border-slate-100">
+                  {isNavEnabled('kids-zone') && <button onClick={() => handleLinkClick('/kids-zone/')} className="w-full text-left py-1.5 text-xs text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">{getNavLabel('kids-zone', 'Kids Zone')}</button>}
+                  {customKidsPages.map(page => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left py-1.5 text-xs text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">{shortLabel(page.navLabel || page.title)}</button>)}
+                  {isNavEnabled('resources') && <>
+                    <button onClick={() => handleLinkClick('/resources/')} className="w-full text-left py-1.5 text-xs text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">{getNavLabel('resources', 'Resources')}</button>
+                    <button onClick={() => handleLinkClick('/worksheets/')} className="w-full text-left py-1.5 text-xs text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">Worksheets</button>
+                    <button onClick={() => handleLinkClick('/quiz/')} className="w-full text-left py-1.5 text-xs text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">Islamic Quiz</button>
+                  </>}
+                  {customResourcePages.map(page => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left py-1.5 text-xs text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">{shortLabel(page.navLabel || page.title)}</button>)}
+                  {isNavEnabled('about') && <button onClick={() => handleLinkClick('/about/')} className="w-full text-left py-1.5 text-xs text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">{getNavLabel('about', 'About')}</button>}
+                  {customTopPages.map(page => <button key={page.id} onClick={() => handleLinkClick(`/${page.slug}/`)} className="w-full text-left py-1.5 text-xs text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">{shortLabel(page.navLabel || page.title)}</button>)}
+                </div>
+              )}
+            </div>
 
             {/* 8. Contact */}
             {isNavEnabled('contact') && (
               <button
                 onClick={() => handleLinkClick('/contact/')}
-                className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium ${
+                className={`w-full text-left px-3 py-2.5 rounded-xl text-[13.5px] font-medium whitespace-nowrap overflow-hidden text-ellipsis ${
                   isCurrent('/contact') ? 'text-[#0A9A63] font-bold bg-emerald-50' : 'text-slate-800'
                 }`}
               >
@@ -648,13 +589,6 @@ export const Header: React.FC<HeaderProps> = ({
                 {headerNavSettings?.ctaButtonText || 'Book Free Trial Class'}
               </button>
 
-              <button
-                onClick={() => handleLinkClick('/admin/')}
-                className="w-full py-2 text-center text-xs font-medium text-slate-500 hover:text-[#0A9A63] flex items-center justify-center gap-1.5"
-              >
-                <Shield className="w-3.5 h-3.5" />
-                <span>Admin Login Portal</span>
-              </button>
             </div>
 
           </div>

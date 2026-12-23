@@ -21,10 +21,14 @@ create table if not exists public.admissions (
     'Hifz-ul-Quran',
     'Basic Islamic Studies'
   )),
-  classes_per_week text not null default '5 Days a Week',
+  classes_per_week text not null check (classes_per_week in ('3 Days a Week', '5 Days a Week')),
+  joining_date date,
   preferred_timing text not null,
   time_zone text not null,
+  trial_feedback text check (trial_feedback in ('Excellent', 'Good', 'Average', 'Not taken yet')),
+  heard_from text check (heard_from in ('Facebook', 'YouTube', 'Google', 'Friend or Family', 'Other')),
   monthly_fee text not null default '$60 USD per month',
+  payment_method text check (payment_method in ('Bank Transfer', 'PayPal')),
   payment_status text not null check (payment_status in ('Paid', 'Not Paid Yet')),
   receipt_path text
 );

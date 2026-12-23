@@ -109,7 +109,7 @@ export const SCHEDULE_PRICING_TIERS: PricingTier[] = [
       SAR: 225,
       PKR: 16800
     },
-    description: 'Intensive daily Quran immersion and Hifz-ul-Quran memorization track.',
+    description: 'Intensive daily Quran Reading with Tajweed and Hifz-ul-Quran memorization track.',
     features: [
       '20 One-on-One 30-min live classes / month',
       'Hafiz/Hafiza Mentor with verified Ijazah',
