@@ -70,6 +70,99 @@ const MAX_RECEIPT_BYTES = 5 * 1024 * 1024; // 5 MB
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png'];
 const ACCEPTED_EXTENSIONS = ['.jpg', '.jpeg', '.png'];
 
+/**
+ * Shrink the receipt photo before upload. Parents often submit on slow
+ * mobile data, where a 500 KB+ screenshot can time out; a max-1600px
+ * JPEG at quality 0.82 is typically 100–250 KB and still clearly
+ * readable. Re-encoding also normalises Android file.type quirks
+ * (empty or non-standard MIME) that the storage bucket would reject.
+ * Falls back to the original file if anything goes wrong.
+ */
+async function prepareReceiptUpload(
+  file: File
+): Promise<{ body: Blob; contentType: string; ext: string }> {
+  const fallback = (): { body: Blob; contentType: string; ext: string } => {
+    const isPng =
+      file.type === 'image/png' || file.name.toLowerCase().endsWith('.png');
+    return {
+      body: file,
+      contentType: isPng ? 'image/png' : 'image/jpeg',
+      ext: isPng ? 'png' : 'jpg',
+    };
+  };
+
+  try {
+    let bitmap: ImageBitmap | null = null;
+    let img: HTMLImageElement | null = null;
+    let objectUrl: string | null = null;
+    let width = 0;
+    let height = 0;
+
+    if (typeof createImageBitmap === 'function') {
+      try {
+        bitmap = await createImageBitmap(file);
+        width = bitmap.width;
+        height = bitmap.height;
+      } catch {
+        bitmap = null;
+      }
+    }
+    if (!bitmap) {
+      objectUrl = URL.createObjectURL(file);
+      img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('image load failed'));
+        el.src = objectUrl as string;
+      });
+      width = img.naturalWidth;
+      height = img.naturalHeight;
+    }
+    if (!width || !height) throw new Error('image has no size');
+
+    const scale = Math.min(1, 1600 / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas unavailable');
+    ctx.fillStyle = '#ffffff'; // PNG transparency -> white, not black
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap ?? (img as HTMLImageElement), 0, 0, canvas.width, canvas.height);
+    bitmap?.close();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', 0.82)
+    );
+    if (!blob) return fallback();
+    // Keep the original only when it is already a valid, smaller JPEG/PNG.
+    if (blob.size >= file.size && ACCEPTED_TYPES.includes(file.type)) {
+      return fallback();
+    }
+    return { body: blob, contentType: 'image/jpeg', ext: 'jpg' };
+  } catch {
+    return fallback();
+  }
+}
+
+/** Network-type failures are worth one retry; policy/4xx errors are not. */
+function isRetryableUploadError(error: unknown): boolean {
+  const e = error as { status?: number; statusCode?: number | string; message?: string };
+  const status = Number(e?.status ?? e?.statusCode ?? 0);
+  if (status === 429 || status >= 500) return true;
+  if (status >= 400 && status < 500) return false;
+  const msg = (e?.message || '').toLowerCase();
+  return (
+    !status ||
+    msg.includes('network') ||
+    msg.includes('fetch') ||
+    msg.includes('timeout') ||
+    msg.includes('timed out') ||
+    msg.includes('failed')
+  );
+}
+
 const TIME_ZONES = [
   'Asia/Karachi (Pakistan)',
   'Asia/Dubai (UAE)',
@@ -146,6 +239,7 @@ export const AdmissionPage: React.FC = () => {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitPhase, setSubmitPhase] = useState<'idle' | 'uploading' | 'saving'>('idle');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [copied, setCopied] = useState<'bank' | 'paypal' | null>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
@@ -275,22 +369,44 @@ export const AdmissionPage: React.FC = () => {
       }
 
       // 1. Upload the payment receipt to the private bucket (if provided).
+      //    Compressed first (slow mobile data), retried once on network
+      //    failure. Same path on retry: a 409 means the first attempt
+      //    actually landed, so the receipt exists and we can proceed.
       let receiptPath: string | null = null;
       if (receipt) {
-        const ext = receipt.type === 'image/png' ? 'png' : 'jpg';
-        const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
-        const { error: uploadError } = await supabaseClient.storage
-          .from('admission-receipts')
-          .upload(path, receipt, { contentType: receipt.type, upsert: false });
+        setSubmitPhase('uploading');
+        const prepared = await prepareReceiptUpload(receipt);
+        const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${prepared.ext}`;
+        const attemptUpload = () =>
+          supabaseClient.storage
+            .from('admission-receipts')
+            .upload(path, prepared.body, {
+              contentType: prepared.contentType,
+              upsert: false,
+            });
+
+        let { error: uploadError } = await attemptUpload();
+        if (uploadError && isRetryableUploadError(uploadError)) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          const retry = await attemptUpload();
+          const retryStatus = Number(
+            (retry.error as { status?: number; statusCode?: number | string } | null)
+              ?.status ??
+              (retry.error as { statusCode?: number | string } | null)?.statusCode ??
+              0
+          );
+          uploadError = retryStatus === 409 ? null : retry.error;
+        }
         if (uploadError) {
           throw new Error(
-            'Payment receipt upload failed. Please check the image (JPG/PNG, max 5 MB) and try again.'
+            'Payment receipt upload failed. Please check your internet connection and try again — a slow connection can interrupt the upload.'
           );
         }
         receiptPath = path;
       }
 
       // 2. Save the admission record.
+      setSubmitPhase('saving');
       const { error: insertError } = await supabaseClient.from('admissions').insert({
         student_name: form.studentName.trim(),
         parent_name: form.parentName.trim(),
@@ -323,6 +439,7 @@ export const AdmissionPage: React.FC = () => {
       );
     } finally {
       setIsSubmitting(false);
+      setSubmitPhase('idle');
     }
   };
 
@@ -811,7 +928,8 @@ export const AdmissionPage: React.FC = () => {
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="h-5 w-5 animate-spin" /> Submitting…
+                <Loader2 className="h-5 w-5 animate-spin" />
+                {submitPhase === 'uploading' ? 'Uploading receipt…' : 'Submitting…'}
               </>
             ) : (
               <>
