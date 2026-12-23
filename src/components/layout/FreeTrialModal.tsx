@@ -59,14 +59,14 @@ export const FreeTrialModal: React.FC<FreeTrialModalProps> = ({
 
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
       <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-100 my-8">
         
         {/* Modal Header */}
-        <div className="bg-gradient-to-r from-[#13284E] to-[#0A9A63] p-6 text-white relative">
+        <div className="bg-gradient-to-r from-[#13284E] to-[#0A9A63] p-5 sm:p-6 text-white relative">
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -87,7 +87,7 @@ export const FreeTrialModal: React.FC<FreeTrialModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 sm:p-8">
+        <div className="p-5 sm:p-8">
           {isSubmitted ? (
             <div className="text-center py-8 space-y-4">
               <div className="w-16 h-16 bg-emerald-100 text-[#0A9A63] rounded-full flex items-center justify-center mx-auto shadow-inner">
@@ -138,7 +138,7 @@ export const FreeTrialModal: React.FC<FreeTrialModalProps> = ({
                       value={studentName}
                       onChange={(e) => setStudentName(e.target.value)}
                       placeholder="e.g. Ibrahim Khan"
-                      className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
+                      className="w-full pl-10 pr-3.5 py-3 min-h-[48px] bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
                     />
                   </div>
                 </div>
@@ -156,7 +156,7 @@ export const FreeTrialModal: React.FC<FreeTrialModalProps> = ({
                       value={studentAge}
                       onChange={(e) => setStudentAge(e.target.value)}
                       placeholder="e.g. 7 years (or Adult)"
-                      className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
+                      className="w-full pl-10 pr-3.5 py-3 min-h-[48px] bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
                     />
                   </div>
                 </div>
@@ -174,7 +174,7 @@ export const FreeTrialModal: React.FC<FreeTrialModalProps> = ({
                       value={whatsapp}
                       onChange={(e) => setWhatsapp(e.target.value)}
                       placeholder="e.g. +44 7911 123456 or 0332 4875992"
-                      className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
+                      className="w-full pl-10 pr-3.5 py-3 min-h-[48px] bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
                     />
                   </div>
                 </div>
@@ -192,7 +192,7 @@ export const FreeTrialModal: React.FC<FreeTrialModalProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
-                      className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
+                      className="w-full pl-10 pr-3.5 py-3 min-h-[48px] bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
                     />
                   </div>
                 </div>
@@ -207,7 +207,7 @@ export const FreeTrialModal: React.FC<FreeTrialModalProps> = ({
                     <select
                       value={selectedCourse}
                       onChange={(e) => setSelectedCourse(e.target.value)}
-                      className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
+                      className="w-full pl-10 pr-3.5 py-3 min-h-[48px] bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
                     >
                       {courses.map((course) => (
                         <option key={course.slug} value={course.slug}>
@@ -227,7 +227,7 @@ export const FreeTrialModal: React.FC<FreeTrialModalProps> = ({
                   <select
                     value={preferredDays}
                     onChange={(e) => setPreferredDays(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
+                    className="w-full px-3.5 py-3 min-h-[48px] bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
                   >
                     <option value="2 Days / Week (Weekend or Weekday)">2 Days / Week</option>
                     <option value="3 Days / Week (Flexible)">3 Days / Week (Recommended)</option>
@@ -246,7 +246,7 @@ export const FreeTrialModal: React.FC<FreeTrialModalProps> = ({
                     <select
                       value={preferredTime}
                       onChange={(e) => setPreferredTime(e.target.value)}
-                      className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
+                      className="w-full pl-10 pr-3.5 py-3 min-h-[48px] bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
                     >
                       <option value="Morning (Before School/Work)">Morning (Before School/Work)</option>
                       <option value="Afternoon">Afternoon</option>
@@ -267,7 +267,7 @@ export const FreeTrialModal: React.FC<FreeTrialModalProps> = ({
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Tell us about the student's current reading level or any special preferences..."
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
+                    className="w-full px-3.5 py-3 min-h-[48px] bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-[#0A9A63] focus:border-transparent outline-hidden transition-all"
                   />
                 </div>
               </div>

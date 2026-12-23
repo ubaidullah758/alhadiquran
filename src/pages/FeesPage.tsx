@@ -61,12 +61,12 @@ export const FeesPage: React.FC<FeesPageProps> = ({ onNavigate, onOpenTrial }) =
 
           {/* Currency Switcher Pill Bar */}
           <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 bg-white/95 rounded-2xl border border-emerald-200 shadow-sm">
-            <span className="text-xs font-bold text-slate-500 px-2">Select Currency:</span>
+            <span className="w-full sm:w-auto text-center text-xs font-bold text-slate-500 px-2">Select Currency:</span>
             {CURRENCY_OPTIONS.map((cur) => (
               <button
                 key={cur.code}
                 onClick={() => setSelectedCurrency(cur.code)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3 py-2.5 min-h-[40px] rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                   selectedCurrency === cur.code
                     ? 'bg-[#0A9A63] text-white shadow-xs'
                     : 'text-slate-700 hover:bg-emerald-50'
@@ -96,7 +96,7 @@ export const FeesPage: React.FC<FeesPageProps> = ({ onNavigate, onOpenTrial }) =
               return (
                 <div
                   key={tier.id}
-                  className={`relative bg-white rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 ${
+                  className={`relative bg-white rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-all duration-300 ${
                     tier.popular
                       ? 'border-2 border-[#0A9A63] shadow-xl ring-4 ring-emerald-100'
                       : 'border border-emerald-200/80 shadow-sm hover:shadow-md'
@@ -129,12 +129,12 @@ export const FeesPage: React.FC<FeesPageProps> = ({ onNavigate, onOpenTrial }) =
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-600 mb-4 leading-relaxed">
+                    <p className="text-[13px] sm:text-xs text-slate-600 mb-4 leading-relaxed">
                       {tier.description}
                     </p>
 
                     {/* Feature Checklist */}
-                    <div className="space-y-2 mb-5 text-[11px] text-slate-600">
+                    <div className="space-y-2 mb-5 text-xs sm:text-[11px] text-slate-600">
                       {tier.features.map((f, i) => (
                         <div key={i} className="flex items-start gap-1.5">
                           <Check className="w-3.5 h-3.5 text-[#0A9A63] shrink-0 mt-0.5" />
@@ -147,7 +147,7 @@ export const FeesPage: React.FC<FeesPageProps> = ({ onNavigate, onOpenTrial }) =
                   <div className="pt-3 border-t border-slate-100 space-y-2">
                     <button
                       onClick={onOpenTrial}
-                      className={`w-full py-2.5 rounded-xl font-bold text-xs transition-all shadow-xs cursor-pointer ${
+                      className={`w-full py-3 min-h-[44px] rounded-xl font-bold text-[13px] sm:text-xs transition-all shadow-xs cursor-pointer ${
                         tier.popular
                           ? 'bg-[#0A9A63] hover:bg-[#086A47] text-white shadow-emerald-900/10'
                           : 'bg-[#13284E] hover:bg-slate-800 text-white'
@@ -159,7 +159,7 @@ export const FeesPage: React.FC<FeesPageProps> = ({ onNavigate, onOpenTrial }) =
                       href={`https://wa.me/923324875992?text=Assalamu%20Alaikum%2C%20I%20want%20to%20enroll%20in%20the%20${encodeURIComponent(tier.name)}%20(${tier.classesPerMonth}%20classes%2Fmo)%20fee%20plan.`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full py-1.5 text-slate-600 hover:text-[#086A47] text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors"
+                      className="w-full py-2.5 min-h-[40px] text-slate-600 hover:text-[#086A47] text-xs sm:text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
                       <span>WhatsApp Info</span>
@@ -275,7 +275,7 @@ export const FeesPage: React.FC<FeesPageProps> = ({ onNavigate, onOpenTrial }) =
         </div>
 
         {/* Multi-Student & Family Discounts Banner */}
-        <div className="bg-white rounded-3xl p-8 border border-emerald-200 shadow-sm mb-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-white rounded-3xl p-5 sm:p-8 border border-emerald-200 shadow-sm mb-16 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-[#0A9A63] flex items-center justify-center shrink-0">
               <Users className="w-6 h-6" />

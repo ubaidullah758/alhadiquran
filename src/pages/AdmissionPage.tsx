@@ -107,7 +107,7 @@ interface FormState {
 type FieldErrors = Partial<Record<keyof FormState | 'receipt', string>>;
 
 const inputClass = (hasError?: string) =>
-  `w-full rounded-xl border bg-white px-4 py-3 text-[15px] text-[#0E2145] placeholder:text-slate-400 outline-none transition focus:ring-4 ${
+  `w-full rounded-xl border bg-white px-4 py-3.5 min-h-[52px] text-base sm:text-[15px] text-[#0E2145] placeholder:text-slate-400 outline-none transition focus:ring-4 ${
     hasError
       ? 'border-red-400 focus:border-red-500 focus:ring-red-100'
       : 'border-slate-300 focus:border-[#176BC4] focus:ring-blue-100'
@@ -329,7 +329,7 @@ export const AdmissionPage: React.FC = () => {
   if (isSubmitted) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-[#EAF3FB] via-white to-[#EAF7F0] py-16 px-4">
-        <div className="mx-auto max-w-2xl rounded-3xl border border-emerald-200 bg-white p-8 sm:p-12 text-center shadow-xl shadow-blue-100">
+        <div className="mx-auto max-w-2xl rounded-3xl border border-emerald-200 bg-white p-6 sm:p-12 text-center shadow-xl shadow-blue-100">
           <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
             <CheckCircle2 className="h-11 w-11 text-[#0A9A63]" />
           </div>
@@ -347,7 +347,7 @@ export const AdmissionPage: React.FC = () => {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#0A9A63] px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-emerald-200 transition hover:bg-[#086A47]"
+            className="mt-6 flex w-full sm:w-auto sm:inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-[#0A9A63] px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-emerald-200 transition hover:bg-[#086A47]"
           >
             <MessageCircle className="h-5 w-5" /> Confirm on WhatsApp
           </a>
@@ -357,7 +357,7 @@ export const AdmissionPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#EAF3FB] via-white to-[#EAF7F0] py-10 sm:py-14 px-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-b from-[#EAF3FB] via-white to-[#EAF7F0] py-8 sm:py-14 px-3 sm:px-4 relative overflow-hidden">
       <div className="absolute top-10 right-10 w-80 h-80 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-80 h-80 bg-emerald-200/40 rounded-full blur-3xl pointer-events-none" />
 
@@ -367,11 +367,11 @@ export const AdmissionPage: React.FC = () => {
           <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-blue-200 text-[#176BC4] text-xs font-extrabold uppercase tracking-wider mb-4 shadow-sm">
             <GraduationCap className="h-4 w-4" /> Admissions Open
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#0E2145] leading-tight">
+          <h1 className="text-[28px] leading-snug sm:text-4xl sm:leading-tight font-bold text-[#0E2145] leading-tight">
             Al Hadi Online Quran Academy
           </h1>
           <p className="mt-2 text-lg font-semibold text-[#176BC4]">Admission Form</p>
-          <p className="mt-3 text-slate-600 max-w-xl mx-auto">
+          <p className="mt-3 text-[15px] sm:text-base text-slate-600 max-w-xl mx-auto">
             1-on-1 live online Quran classes with certified tutors. Please fill in
             the form below completely — our team will review your application and
             confirm your admission shortly, InshaAllah.
@@ -381,7 +381,7 @@ export const AdmissionPage: React.FC = () => {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-xl shadow-blue-100/60 space-y-10"
+          className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-10 shadow-xl shadow-blue-100/60 space-y-8 sm:space-y-10"
         >
           {/* Honeypot — hidden from humans, catches bots */}
           <input
@@ -396,7 +396,7 @@ export const AdmissionPage: React.FC = () => {
 
           {/* 1. Student Information */}
           <section>
-            <h2 className="flex items-center gap-2 text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
+            <h2 className="flex items-center gap-2 text-lg sm:text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
               <User className="h-5 w-5 text-[#176BC4]" /> Student Information
             </h2>
             <div className="grid sm:grid-cols-2 gap-5">
@@ -445,7 +445,7 @@ export const AdmissionPage: React.FC = () => {
 
           {/* 2. Course Selection */}
           <section data-field-error={!!errors.course}>
-            <h2 className="flex items-center gap-2 text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
+            <h2 className="flex items-center gap-2 text-lg sm:text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
               <BookOpen className="h-5 w-5 text-[#176BC4]" /> Select Course *
             </h2>
             <div className="grid sm:grid-cols-2 gap-3">
@@ -457,7 +457,7 @@ export const AdmissionPage: React.FC = () => {
                     type="button"
                     onClick={() => setField('course', course)}
                     aria-pressed={selected}
-                    className={`flex items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-[15px] font-medium transition ${
+                    className={`flex items-center gap-3 rounded-xl border px-4 py-3.5 min-h-[52px] text-left text-[15px] font-medium transition ${
                       selected
                         ? 'border-[#176BC4] bg-blue-50 text-[#0E2145] ring-4 ring-blue-100'
                         : 'border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
@@ -476,7 +476,7 @@ export const AdmissionPage: React.FC = () => {
 
           {/* 3. Class Schedule */}
           <section>
-            <h2 className="flex items-center gap-2 text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
+            <h2 className="flex items-center gap-2 text-lg sm:text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
               <CalendarDays className="h-5 w-5 text-[#176BC4]" /> Class Schedule
             </h2>
             <div className="mb-5" data-field-error={!!errors.classesPerWeek}>
@@ -490,7 +490,7 @@ export const AdmissionPage: React.FC = () => {
                       type="button"
                       onClick={() => setField('classesPerWeek', option)}
                       aria-pressed={selected}
-                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap transition ${
+                      className={`flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl border px-2 sm:px-4 py-3.5 min-h-[52px] text-sm sm:text-[15px] font-semibold whitespace-nowrap transition ${
                         selected
                           ? 'border-[#176BC4] bg-blue-50 text-[#0E2145] ring-4 ring-blue-100'
                           : 'border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
@@ -538,7 +538,7 @@ export const AdmissionPage: React.FC = () => {
 
           {/* 4. Trial Class & How You Heard About Us */}
           <section>
-            <h2 className="flex items-center gap-2 text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
+            <h2 className="flex items-center gap-2 text-lg sm:text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
               <Star className="h-5 w-5 text-[#176BC4]" /> Trial Class
             </h2>
             <div className="mb-5" data-field-error={!!errors.trialFeedback}>
@@ -552,7 +552,7 @@ export const AdmissionPage: React.FC = () => {
                       type="button"
                       onClick={() => setField('trialFeedback', option)}
                       aria-pressed={selected}
-                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap transition ${
+                      className={`flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl border px-2 sm:px-4 py-3.5 min-h-[52px] text-sm sm:text-[15px] font-semibold whitespace-nowrap transition ${
                         selected
                           ? 'border-[#176BC4] bg-blue-50 text-[#0E2145] ring-4 ring-blue-100'
                           : 'border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
@@ -578,7 +578,7 @@ export const AdmissionPage: React.FC = () => {
                       type="button"
                       onClick={() => setField('heardFrom', option)}
                       aria-pressed={selected}
-                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-[15px] font-semibold whitespace-nowrap transition ${
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 min-h-[48px] flex-1 min-w-[calc(50%-6px)] sm:flex-none sm:min-w-0 text-[15px] font-semibold whitespace-nowrap transition ${
                         selected
                           ? 'border-[#176BC4] bg-blue-50 text-[#0E2145] ring-4 ring-blue-100'
                           : 'border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
@@ -603,7 +603,7 @@ export const AdmissionPage: React.FC = () => {
 
           {/* 6. Payment Method & Details */}
           <section>
-            <h2 className="flex items-center gap-2 text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
+            <h2 className="flex items-center gap-2 text-lg sm:text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
               <Landmark className="h-5 w-5 text-[#176BC4]" /> Payment Details
             </h2>
             <div className="mb-5" data-field-error={!!errors.paymentMethod}>
@@ -617,7 +617,7 @@ export const AdmissionPage: React.FC = () => {
                       type="button"
                       onClick={() => setField('paymentMethod', method)}
                       aria-pressed={selected}
-                      className={`rounded-xl border px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap transition ${
+                      className={`rounded-xl border px-2 sm:px-4 py-3.5 min-h-[52px] text-sm sm:text-[15px] font-semibold whitespace-nowrap transition ${
                         selected
                           ? 'border-[#176BC4] bg-blue-50 text-[#0E2145] ring-4 ring-blue-100'
                           : 'border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
@@ -632,8 +632,8 @@ export const AdmissionPage: React.FC = () => {
             </div>
 
             {form.paymentMethod === 'PayPal' ? (
-              <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-emerald-50 p-6">
-                <dl className="space-y-3 text-[15px]">
+              <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-emerald-50 p-5 sm:p-6">
+                <dl className="space-y-3 text-sm sm:text-[15px]">
                   <div className="flex flex-wrap justify-between gap-2">
                     <dt className="font-semibold text-slate-500">PayPal</dt>
                     <dd className="font-bold text-[#0E2145]">
@@ -656,14 +656,14 @@ export const AdmissionPage: React.FC = () => {
                     href={PAYPAL.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#176BC4] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#12579e]"
+                    className="flex w-full sm:w-auto min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#176BC4] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#12579e]"
                   >
                     Pay with PayPal
                   </a>
                   <button
                     type="button"
                     onClick={() => copyPaymentDetails('paypal')}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#176BC4] bg-white px-5 py-2.5 text-sm font-bold text-[#176BC4] shadow-sm transition hover:bg-blue-50"
+                    className="flex w-full sm:w-auto min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#176BC4] bg-white px-5 py-3 text-sm font-bold text-[#176BC4] shadow-sm transition hover:bg-blue-50"
                   >
                     {copied === 'paypal' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                     {copied === 'paypal' ? 'Copied!' : 'Copy PayPal Details'}
@@ -671,13 +671,13 @@ export const AdmissionPage: React.FC = () => {
                 </div>
                 <p className="mt-4 text-sm text-slate-600">
                   Please send the monthly fee via PayPal and upload your payment
-                  receipt below. If you have not paid yet, your admission will
-                  not be confirmed until payment is received.
+                  receipt below. Our team will review your application and confirm
+                  your admission shortly, InshaAllah.
                 </p>
               </div>
             ) : (
-              <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-emerald-50 p-6">
-                <dl className="space-y-3 text-[15px]">
+              <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-emerald-50 p-5 sm:p-6">
+                <dl className="space-y-3 text-sm sm:text-[15px]">
                   <div className="flex flex-wrap justify-between gap-2">
                     <dt className="font-semibold text-slate-500">Bank Name</dt>
                     <dd className="font-bold text-[#0E2145]">{BANK.name}</dd>
@@ -688,7 +688,7 @@ export const AdmissionPage: React.FC = () => {
                   </div>
                   <div className="flex flex-wrap justify-between gap-2">
                     <dt className="font-semibold text-slate-500">IBAN</dt>
-                    <dd className="font-bold text-[#0E2145] tracking-wide break-all">{BANK.iban}</dd>
+                    <dd className="font-bold text-[#0E2145] text-[13px] sm:text-[15px] tracking-wide break-all min-w-0">{BANK.iban}</dd>
                   </div>
                   <div className="flex flex-wrap justify-between gap-2">
                     <dt className="font-semibold text-slate-500">Mobile Number</dt>
@@ -698,15 +698,15 @@ export const AdmissionPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => copyPaymentDetails('bank')}
-                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#176BC4] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#12579e]"
+                  className="mt-5 flex w-full sm:w-auto min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#176BC4] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#12579e]"
                 >
                   {copied === 'bank' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   {copied === 'bank' ? 'Copied!' : 'Copy Bank Details'}
                 </button>
                 <p className="mt-4 text-sm text-slate-600">
                   Please transfer the monthly fee to the account above and upload your
-                  payment receipt below. If you have not paid yet, your admission will
-                  not be confirmed until payment is received.
+                  payment receipt below. Our team will review your application and
+                  confirm your admission shortly, InshaAllah.
                 </p>
               </div>
             )}
@@ -714,7 +714,7 @@ export const AdmissionPage: React.FC = () => {
 
           {/* 7. Payment Confirmation */}
           <section>
-            <h2 className="flex items-center gap-2 text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
+            <h2 className="flex items-center gap-2 text-lg sm:text-xl font-bold text-[#0E2145] border-b border-slate-100 pb-3 mb-5">
               <ShieldCheck className="h-5 w-5 text-[#176BC4]" /> Payment Confirmation
             </h2>
             <div data-field-error={!!errors.paymentStatus}>
@@ -728,7 +728,7 @@ export const AdmissionPage: React.FC = () => {
                       type="button"
                       onClick={() => setField('paymentStatus', status)}
                       aria-pressed={selected}
-                      className={`rounded-xl border px-4 py-3.5 text-[15px] font-semibold transition ${
+                      className={`rounded-xl border px-2 sm:px-4 py-3.5 min-h-[52px] text-sm sm:text-[15px] font-semibold transition ${
                         selected
                           ? status === 'Paid'
                             ? 'border-[#0A9A63] bg-emerald-50 text-[#086A47] ring-4 ring-emerald-100'
@@ -772,7 +772,7 @@ export const AdmissionPage: React.FC = () => {
                       setReceipt(null);
                       if (fileInputRef.current) fileInputRef.current.value = '';
                     }}
-                    className="rounded-full p-1.5 text-slate-500 hover:bg-white hover:text-red-600"
+                    className="rounded-full p-2.5 -m-1 shrink-0 text-slate-500 hover:bg-white hover:text-red-600"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -807,7 +807,7 @@ export const AdmissionPage: React.FC = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0A9A63] px-6 py-4 text-lg font-bold text-white shadow-lg shadow-emerald-200 transition hover:bg-[#086A47] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0A9A63] px-4 sm:px-6 py-4 min-h-[56px] text-base sm:text-lg font-bold whitespace-nowrap text-white shadow-lg shadow-emerald-200 transition hover:bg-[#086A47] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? (
               <>

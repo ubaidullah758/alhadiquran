@@ -22,7 +22,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyTerms }
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Main 4 Columns Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 border-b border-slate-700/60">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 lg:gap-8 pb-12 border-b border-slate-700/60">
           
           {/* Column 1: Academy Brand & Mission (4 Cols) */}
           <div className="lg:col-span-4 space-y-4">
@@ -50,14 +50,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyTerms }
                 href="https://wa.me/923324875992"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded-lg bg-emerald-600/30 hover:bg-emerald-600 text-emerald-300 hover:text-white flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-lg bg-emerald-600/30 hover:bg-emerald-600 text-emerald-300 hover:text-white flex items-center justify-center transition-colors"
                 aria-label="WhatsApp"
               >
                 <MessageSquare className="w-4 h-4" />
               </a>
               <a
                 href="mailto:info@alhadiquran.com"
-                className="w-9 h-9 rounded-lg bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-lg bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white flex items-center justify-center transition-colors"
                 aria-label="Email"
               >
                 <Mail className="w-4 h-4" />
@@ -66,7 +66,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyTerms }
                 href="https://alhadiquran.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded-lg bg-slate-700/60 hover:bg-slate-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-lg bg-slate-700/60 hover:bg-slate-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
                 aria-label="Website"
               >
                 <Globe className="w-4 h-4" />
@@ -79,39 +79,39 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyTerms }
             <h4 className="font-serif-heading text-base font-bold text-white tracking-wide border-b border-emerald-500/30 pb-2 inline-block">
               Quick Links
             </h4>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-0.5 sm:space-y-2.5 text-sm">
               <li>
-                <button onClick={() => handleNav('/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   Home
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/about/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/about/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   About Us
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/courses/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/courses/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   Courses Catalog
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/teachers/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/teachers/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   Our Teachers
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/fees/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/fees/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   Fees
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/testimonials/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/testimonials/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   Student Reviews
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/contact/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/contact/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   Contact Us
                 </button>
               </li>
@@ -123,40 +123,40 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyTerms }
             <h4 className="font-serif-heading text-base font-bold text-white tracking-wide border-b border-emerald-500/30 pb-2 inline-block">
               Interactive Learning
             </h4>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-0.5 sm:space-y-2.5 text-sm">
               <li>
-                <button onClick={() => handleNav('/kids-zone/')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                <button onClick={() => handleNav('/kids-zone/')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5 py-2 min-h-[40px] text-left">
                   <span>Kids Learning Zone</span>
                   <span className="text-[10px] bg-amber-400/20 text-amber-300 px-1.5 py-0.2 rounded-sm">Hot</span>
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/kids-zone/games/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/kids-zone/games/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   Islamic Games for Kids
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/quiz/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/quiz/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   Interactive Islamic Quizzes
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/worksheets/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/worksheets/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   Downloadable Worksheets
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/resources/duas/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/resources/duas/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   Daily Masnoon Duas
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/resources/hadith/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/resources/hadith/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   40 Hadith Collection
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/resources/salah/')} className="hover:text-emerald-400 transition-colors">
+                <button onClick={() => handleNav('/resources/salah/')} className="hover:text-emerald-400 transition-colors py-2 min-h-[40px] text-left">
                   Step-by-Step Salah Guide
                 </button>
               </li>
@@ -181,7 +181,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyTerms }
                     href={contactSettings?.whatsappDirectUrl || 'https://wa.me/923324875992'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-white hover:text-emerald-400 font-medium transition-colors"
+                    className="text-white hover:text-emerald-400 font-medium transition-colors inline-block py-1.5"
                   >
                     {contactSettings?.displayPhone || '+92 332 4875992'}
                   </a>
@@ -197,7 +197,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyTerms }
                   <p className="text-xs text-slate-400 uppercase font-semibold">Official Email</p>
                   <a
                     href={`mailto:${contactSettings?.primaryEmail || 'info@alhadiquran.com'}`}
-                    className="text-white hover:text-emerald-400 font-medium transition-colors break-all"
+                    className="text-white hover:text-emerald-400 font-medium transition-colors break-all inline-block py-1.5"
                   >
                     {contactSettings?.primaryEmail || 'info@alhadiquran.com'}
                   </a>
@@ -241,14 +241,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyTerms }
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <button
               onClick={() => onOpenPrivacyTerms ? onOpenPrivacyTerms('privacy') : handleNav('/about/')}
-              className="hover:text-slate-200 transition-colors cursor-pointer"
+              className="hover:text-slate-200 transition-colors cursor-pointer py-2 min-h-[40px]"
             >
               Privacy Policy
             </button>
             <span className="text-slate-600">•</span>
             <button
               onClick={() => onOpenPrivacyTerms ? onOpenPrivacyTerms('terms') : handleNav('/about/')}
-              className="hover:text-slate-200 transition-colors cursor-pointer"
+              className="hover:text-slate-200 transition-colors cursor-pointer py-2 min-h-[40px]"
             >
               Terms & Conditions
             </button>

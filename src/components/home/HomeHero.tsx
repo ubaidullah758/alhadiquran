@@ -58,17 +58,17 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ onOpenTrial, onNavigate }) =
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
             
             {/* Modern Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 border border-emerald-300 text-[#086A47] text-xs font-bold uppercase tracking-wider shadow-xs backdrop-blur-xs">
+            <div className="inline-flex flex-wrap justify-center items-center gap-x-2 gap-y-0.5 px-3 sm:px-4 py-1.5 rounded-2xl sm:rounded-full bg-white/95 border border-emerald-300 text-[#086A47] text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider shadow-xs backdrop-blur-xs">
               <span className="flex h-2.5 w-2.5 rounded-full bg-[#0A9A63] animate-pulse" />
               <span>VERIFIED ISLAMIC FACULTY & TAJWEED SCHOLARS</span>
-              <span className="text-slate-300">•</span>
+              <span className="hidden sm:inline text-slate-300">•</span>
               <span className="text-[#D4AF37] font-bold flex items-center gap-0.5">
                 QUALITY QURAN EDUCATION
               </span>
             </div>
 
             {/* Hero Heading */}
-            <h1 className="font-sans text-4xl sm:text-5xl lg:text-6xl leading-[1.12] text-[#0E2145] font-extrabold tracking-tight">
+            <h1 className="font-sans text-[34px] sm:text-5xl lg:text-6xl leading-[1.12] text-[#0E2145] font-extrabold tracking-tight">
               Learn the Holy Quran <br />
               Online with{' '}
               <br className="hidden sm:inline" />
@@ -86,28 +86,28 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ onOpenTrial, onNavigate }) =
             </p>
 
             {/* Checklist */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1 text-xs sm:text-sm font-semibold text-slate-800 text-left max-w-lg mx-auto lg:mx-0">
-              <div className="flex items-center gap-2 bg-white/70 px-3 py-1.5 rounded-lg border border-emerald-100 shadow-2xs">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 pt-1 text-xs sm:text-sm font-semibold text-slate-800 text-left max-w-lg mx-auto lg:mx-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 bg-white/70 px-2.5 sm:px-3 py-2 min-h-[44px] rounded-lg border border-emerald-100 shadow-2xs">
                 <CheckCircle className="w-4 h-4 text-[#0A9A63] shrink-0" />
                 <span>1-on-1 Live Classes</span>
               </div>
-              <div className="flex items-center gap-2 bg-white/70 px-3 py-1.5 rounded-lg border border-emerald-100 shadow-2xs">
+              <div className="flex items-center gap-1.5 sm:gap-2 bg-white/70 px-2.5 sm:px-3 py-2 min-h-[44px] rounded-lg border border-emerald-100 shadow-2xs">
                 <CheckCircle className="w-4 h-4 text-[#0A9A63] shrink-0" />
                 <span>Female Tutors for Sisters</span>
               </div>
-              <div className="flex items-center gap-2 bg-white/70 px-3 py-1.5 rounded-lg border border-emerald-100 shadow-2xs">
+              <div className="flex items-center gap-1.5 sm:gap-2 bg-white/70 px-2.5 sm:px-3 py-2 min-h-[44px] rounded-lg border border-emerald-100 shadow-2xs">
                 <CheckCircle className="w-4 h-4 text-[#0A9A63] shrink-0" />
                 <span>Flexible Timings (24/7)</span>
               </div>
-              <div className="flex items-center gap-2 bg-white/70 px-3 py-1.5 rounded-lg border border-emerald-100 shadow-2xs">
+              <div className="flex items-center gap-1.5 sm:gap-2 bg-white/70 px-2.5 sm:px-3 py-2 min-h-[44px] rounded-lg border border-emerald-100 shadow-2xs">
                 <CheckCircle className="w-4 h-4 text-[#0A9A63] shrink-0" />
                 <span>Kids Tajweed Track</span>
               </div>
-              <div className="flex items-center gap-2 bg-white/70 px-3 py-1.5 rounded-lg border border-emerald-100 shadow-2xs">
+              <div className="flex items-center gap-1.5 sm:gap-2 bg-white/70 px-2.5 sm:px-3 py-2 min-h-[44px] rounded-lg border border-emerald-100 shadow-2xs">
                 <CheckCircle className="w-4 h-4 text-[#0A9A63] shrink-0" />
                 <span>Noorani Qaida to Hifz</span>
               </div>
-              <div className="flex items-center gap-2 bg-white/70 px-3 py-1.5 rounded-lg border border-emerald-100 shadow-2xs">
+              <div className="flex items-center gap-1.5 sm:gap-2 bg-white/70 px-2.5 sm:px-3 py-2 min-h-[44px] rounded-lg border border-emerald-100 shadow-2xs">
                 <CheckCircle className="w-4 h-4 text-[#0A9A63] shrink-0" />
                 <span>UK, USA & Global Timezones</span>
               </div>
@@ -117,10 +117,10 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ onOpenTrial, onNavigate }) =
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
               <button
                 onClick={onOpenTrial}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#0A9A63] hover:bg-[#086A47] text-white font-bold text-sm sm:text-base rounded-xl shadow-lg shadow-emerald-900/15 hover:shadow-xl hover:shadow-emerald-900/25 transition-all duration-200 ring-2 ring-[#0A9A63]/30 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 sm:px-8 py-3.5 min-h-[52px] whitespace-nowrap bg-[#0A9A63] hover:bg-[#086A47] text-white font-bold text-sm sm:text-base rounded-xl shadow-lg shadow-emerald-900/15 hover:shadow-xl hover:shadow-emerald-900/25 transition-all duration-200 ring-2 ring-[#0A9A63]/30 cursor-pointer"
               >
                 <span>{heroCtaText}</span>
-                <span className="text-xs opacity-90 font-normal italic">(No Payment Needed)</span>
+                <span className="hidden sm:inline text-xs opacity-90 font-normal italic">(No Payment Needed)</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
@@ -135,12 +135,12 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ onOpenTrial, onNavigate }) =
             </div>
 
             {/* Social Proof */}
-            <div className="pt-1 flex items-center justify-center lg:justify-start gap-3 text-xs text-slate-700">
-              <div className="flex -space-x-2 overflow-hidden">
-                <div className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#13284E] text-white font-bold text-[9px] flex items-center justify-center shadow-xs">UK</div>
-                <div className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#0A9A63] text-white font-bold text-[9px] flex items-center justify-center shadow-xs">USA</div>
-                <div className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#176BC4] text-white font-bold text-[9px] flex items-center justify-center shadow-xs">UAE</div>
-                <div className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#D4AF37] text-white font-bold text-[9px] flex items-center justify-center shadow-xs">CA</div>
+            <div className="pt-1 flex items-center justify-center lg:justify-start gap-3 text-xs text-left text-slate-700">
+              <div className="flex space-x-1 sm:-space-x-2 shrink-0">
+                <div className="inline-block h-8 w-8 shrink-0 rounded-full ring-2 ring-white bg-[#13284E] text-white font-bold text-[8px] sm:text-[9px] flex items-center justify-center shadow-xs">UK</div>
+                <div className="inline-block h-8 w-8 shrink-0 rounded-full ring-2 ring-white bg-[#0A9A63] text-white font-bold text-[8px] sm:text-[9px] flex items-center justify-center shadow-xs">USA</div>
+                <div className="inline-block h-8 w-8 shrink-0 rounded-full ring-2 ring-white bg-[#176BC4] text-white font-bold text-[8px] sm:text-[9px] flex items-center justify-center shadow-xs">UAE</div>
+                <div className="inline-block h-8 w-8 shrink-0 rounded-full ring-2 ring-white bg-[#D4AF37] text-white font-bold text-[8px] sm:text-[9px] flex items-center justify-center shadow-xs">CA</div>
               </div>
               <p>
                 <strong className="text-[#0E2145] font-bold">1,000+ Active Students</strong> across 25+ countries
