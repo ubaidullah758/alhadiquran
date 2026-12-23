@@ -411,8 +411,10 @@ export const AdmissionPage: React.FC = () => {
           uploadError = retryStatus === 409 ? null : retry.error;
         }
         if (uploadError) {
+          const err = uploadError as { status?: number; statusCode?: number | string; message?: string };
+          const detail = [err.status ?? err.statusCode, err.message].filter(Boolean).join(' ');
           throw new Error(
-            'Payment receipt upload failed. Please check your internet connection and try again — a slow connection can interrupt the upload.'
+            `Payment receipt upload failed. Please check your internet connection and try again — a slow connection can interrupt the upload.${detail ? ` (Error: ${detail})` : ''}`
           );
         }
         receiptPath = path;
