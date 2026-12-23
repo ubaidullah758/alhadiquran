@@ -22,7 +22,20 @@ import {
   Star,
   Megaphone,
 } from 'lucide-react';
-import { supabaseClient } from '../services/supabase';
+import { createClient } from '@supabase/supabase-js';
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from '../services/supabase';
+
+// Dedicated anonymous client for public admission submissions. The shared
+// website client persists an auth session (e.g. after admin login on the
+// same browser); an expired session token makes storage uploads fail with
+// 401 even though the public upload policy allows them. This client never
+// carries a session, so the public insert/upload policies always apply.
+const admissionClient =
+  SUPABASE_URL && SUPABASE_ANON_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      })
+    : null;
 
 /**
  * Al Hadi Online Quran Academy — Admission Form (/admission)
@@ -353,7 +366,7 @@ export const AdmissionPage: React.FC = () => {
       return;
     }
 
-    if (!supabaseClient) {
+    if (!admissionClient) {
       setSubmitError(
         'Online submission is not connected yet. Please send your admission details on WhatsApp +92 332 4875992 and our team will complete your admission.'
       );
@@ -378,7 +391,7 @@ export const AdmissionPage: React.FC = () => {
         const prepared = await prepareReceiptUpload(receipt);
         const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${prepared.ext}`;
         const attemptUpload = () =>
-          supabaseClient.storage
+          admissionClient.storage
             .from('admission-receipts')
             .upload(path, prepared.body, {
               contentType: prepared.contentType,
@@ -407,7 +420,7 @@ export const AdmissionPage: React.FC = () => {
 
       // 2. Save the admission record.
       setSubmitPhase('saving');
-      const { error: insertError } = await supabaseClient.from('admissions').insert({
+      const { error: insertError } = await admissionClient.from('admissions').insert({
         student_name: form.studentName.trim(),
         parent_name: form.parentName.trim(),
         age: Number(form.age),
