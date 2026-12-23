@@ -113,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({
       ticking = true;
       requestAnimationFrame(() => {
         ticking = false;
-        const next = window.scrollY > 20;
+        const next = window.scrollY > 220;
         setIsScrolled(prev => (prev === next ? prev : next));
       });
     };
@@ -251,9 +251,7 @@ export const Header: React.FC<HeaderProps> = ({
       )}
 
       {/* 3. Main Navigation Header (Exact clean structure from Screenshot 1) */}
-      <header className={`sticky top-0 z-40 w-full transition-all duration-200 ${
-        isScrolled ? 'bg-white shadow-sm border-b border-emerald-100 py-2.5' : 'bg-white border-b border-emerald-100/80 py-3.5'
-      }`}>
+      <header className="relative z-40 w-full bg-white border-b border-emerald-100/80 py-3.5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           
           {/* Academy Brand Logo */}
@@ -262,7 +260,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="focus:outline-hidden text-left"
             aria-label="Al Hadi Quran Academy Home"
           >
-            <AlHadiLogo size={isScrolled ? 'sm' : 'md'} />
+            <AlHadiLogo size="md" />
           </button>
 
           {/* Desktop Navigation Bar - Dynamically Controlled by Header & Navigation Manager */}
@@ -413,7 +411,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-2.5">
             <button
               onClick={() => handleLinkClick('/admission/')}
-              className={`inline-flex items-center justify-center px-4 sm:px-5 py-2.5 text-white text-xs sm:text-sm font-bold rounded-full shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer ${isCurrent('/admission') ? 'bg-[#086A47]' : 'bg-[#0E2145] hover:bg-[#176BC4]'}`}
+              className={`inline-flex items-center justify-center h-10 px-3.5 sm:px-4 text-white text-xs font-bold rounded-full shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer ${isCurrent('/admission') ? 'bg-[#086A47]' : 'bg-[#0E2145] hover:bg-[#176BC4]'}`}
             >
               Admission
             </button>
@@ -439,7 +437,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Mobile Drawer Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden fixed inset-x-0 top-[108px] bottom-0 bg-white z-50 overflow-y-auto border-t border-slate-100 p-4 space-y-2 animate-fadeIn">
+          <div className={`lg:hidden fixed inset-x-0 ${isScrolled ? 'top-[52px]' : 'top-[108px]'} bottom-0 bg-white z-50 overflow-y-auto border-t border-slate-100 p-4 space-y-2 animate-fadeIn`}>
             
             <div className="p-3 bg-emerald-50 rounded-xl flex items-center justify-between mb-3 border border-emerald-100">
               <div>
@@ -528,7 +526,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Admission */}
             <button
               onClick={() => handleLinkClick('/admission/')}
-              className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold ${isCurrent('/admission') ? 'bg-[#086A47] text-white' : 'bg-[#0E2145] text-white'}`}
+              className={`w-full text-left px-3 py-2 min-h-[40px] rounded-lg text-[13px] font-bold ${isCurrent('/admission') ? 'bg-[#086A47] text-white' : 'bg-[#0E2145] text-white'}`}
             >
               Admission Form
             </button>
@@ -596,6 +594,43 @@ export const Header: React.FC<HeaderProps> = ({
       </header>
 
       {/* Prayer Times Modal */}
+      {/* Slim sticky bar: nav only, no logo — appears after scrolling past full header */}
+      <div
+        aria-hidden={!isScrolled}
+        className={`fixed inset-x-0 top-0 z-[55] bg-white/95 shadow-md border-b border-emerald-100 transition-transform duration-300 ${isScrolled ? 'translate-y-0' : '-translate-y-full pointer-events-none'}`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[52px] flex items-center justify-between gap-2">
+          <nav className="hidden lg:flex items-center gap-0.5 text-[13px] font-medium text-slate-700">
+            <button onClick={() => handleLinkClick('/')} className="px-2.5 py-1.5 rounded-lg whitespace-nowrap hover:text-[#0A9A63] hover:bg-slate-50 cursor-pointer">Home</button>
+            {isNavEnabled('courses') && <button onClick={() => handleLinkClick('/courses/')} className="px-2.5 py-1.5 rounded-lg whitespace-nowrap hover:text-[#0A9A63] hover:bg-slate-50 cursor-pointer">{getNavLabel('courses', 'Courses')}</button>}
+            {isNavEnabled('teachers') && <button onClick={() => handleLinkClick('/teachers/')} className="px-2.5 py-1.5 rounded-lg whitespace-nowrap hover:text-[#0A9A63] hover:bg-slate-50 cursor-pointer">{getNavLabel('teachers', 'Teachers')}</button>}
+            {isNavEnabled('fee') && <button onClick={() => handleLinkClick('/fees/')} className="px-2.5 py-1.5 rounded-lg whitespace-nowrap hover:text-[#0A9A63] hover:bg-slate-50 cursor-pointer">{getNavLabel('fee', 'Fees')}</button>}
+            {isNavEnabled('contact') && <button onClick={() => handleLinkClick('/contact/')} className="px-2.5 py-1.5 rounded-lg whitespace-nowrap hover:text-[#0A9A63] hover:bg-slate-50 cursor-pointer">{getNavLabel('contact', 'Contact')}</button>}
+          </nav>
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="lg:hidden p-2 rounded-xl text-slate-700 hover:text-[#0A9A63] hover:bg-slate-100 transition-colors cursor-pointer"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => handleLinkClick('/admission/')}
+              className={`inline-flex items-center justify-center h-10 px-3.5 text-white text-xs font-bold rounded-full shadow-sm transition-all duration-200 cursor-pointer ${isCurrent('/admission') ? 'bg-[#086A47]' : 'bg-[#0E2145] hover:bg-[#176BC4]'}`}
+            >
+              Admission
+            </button>
+            <button
+              onClick={handleCtaClick}
+              className="inline-flex items-center justify-center h-10 px-3.5 bg-[#0A9A63] hover:bg-[#086A47] text-white text-xs font-bold rounded-full shadow-sm transition-all duration-200 cursor-pointer"
+            >
+              {headerNavSettings?.ctaButtonText || 'Free Trial'}
+            </button>
+          </div>
+        </div>
+      </div>
       <PrayerTimesModal 
         isOpen={prayerModalOpen} 
         onClose={() => setPrayerModalOpen(false)} 

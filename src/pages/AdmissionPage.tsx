@@ -598,7 +598,6 @@ export const AdmissionPage: React.FC = () => {
             <div className="rounded-2xl bg-[#0E2145] px-6 py-6 text-center text-white">
               <p className="text-sm font-semibold uppercase tracking-wider text-blue-200">Monthly Tuition Fee</p>
               <p className="mt-1 text-4xl font-extrabold">$60 <span className="text-lg font-semibold">USD / month</span></p>
-              <p className="mt-1 text-blue-100">flat fee — same for 3 or 5 days a week</p>
             </div>
           </section>
 
@@ -672,8 +671,8 @@ export const AdmissionPage: React.FC = () => {
                 </div>
                 <p className="mt-4 text-sm text-slate-600">
                   Please send the monthly fee via PayPal and upload your payment
-                  receipt below. If you have not paid yet, you can still submit
-                  your admission application.
+                  receipt below. If you have not paid yet, your admission will
+                  not be confirmed until payment is received.
                 </p>
               </div>
             ) : (
@@ -706,8 +705,8 @@ export const AdmissionPage: React.FC = () => {
                 </button>
                 <p className="mt-4 text-sm text-slate-600">
                   Please transfer the monthly fee to the account above and upload your
-                  payment receipt below. If you have not paid yet, you can still submit
-                  your admission application.
+                  payment receipt below. If you have not paid yet, your admission will
+                  not be confirmed until payment is received.
                 </p>
               </div>
             )}

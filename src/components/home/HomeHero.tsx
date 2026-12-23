@@ -68,7 +68,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ onOpenTrial, onNavigate }) =
             </div>
 
             {/* Hero Heading */}
-            <h1 className="serif-heading text-4xl sm:text-5xl lg:text-6xl leading-[1.12] text-[#0E2145] font-bold tracking-tight">
+            <h1 className="font-sans text-4xl sm:text-5xl lg:text-6xl leading-[1.12] text-[#0E2145] font-extrabold tracking-tight">
               Learn the Holy Quran <br />
               Online with{' '}
               <br className="hidden sm:inline" />
@@ -127,7 +127,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ onOpenTrial, onNavigate }) =
               
               <button
                 onClick={() => onNavigate('/admission/')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#0E2145] hover:bg-[#176BC4] text-white font-bold text-sm sm:text-base rounded-xl transition-all duration-200 shadow-md cursor-pointer"
+                className="w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[40px] bg-[#0E2145] hover:bg-[#176BC4] text-white font-bold text-xs sm:text-sm rounded-lg transition-all duration-200 shadow-md cursor-pointer"
               >
                 <span>APPLY FOR ADMISSION</span>
                 <ArrowRight className="w-4 h-4" />
