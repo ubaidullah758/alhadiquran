@@ -20,6 +20,7 @@ import { FeesPage } from './pages/FeesPage';
 import { TestimonialsPage } from './pages/TestimonialsPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
+import { AdmissionPage } from './pages/AdmissionPage';
 import { AdminPage } from './pages/AdminPage';
 import { CustomPage } from './pages/CustomPage';
 import { useCms } from './context/CmsContext';
@@ -302,7 +303,12 @@ export const App: React.FC = () => {
       );
     }
 
-    // 13. Admin Dashboard & Portal: /admin
+    // 13. Admission Form: /admission
+    if (cleanPath === '/admission') {
+      return <AdmissionPage />;
+    }
+
+    // 14. Admin Dashboard & Portal: /admin
     if (cleanPath.startsWith('/admin')) {
       return (
         <AdminPage
@@ -311,7 +317,7 @@ export const App: React.FC = () => {
       );
     }
 
-    // 14. CMS-created pages / subpages
+    // 15. CMS-created pages / subpages
     const customPage = customPages.find(p => p.published && cleanPath === `/${p.slug}`);
     if (customPage) {
       return <CustomPage page={customPage} onNavigate={navigate} onOpenTrial={() => handleOpenTrial()} />;
