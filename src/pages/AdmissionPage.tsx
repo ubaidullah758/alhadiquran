@@ -23,7 +23,7 @@ import {
   Megaphone,
 } from 'lucide-react';
 import { createClient } from '@supabase/supabase-js';
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from '../services/supabase';
+import { ADMISSION_SUPABASE_ANON_KEY, ADMISSION_SUPABASE_URL } from '../services/supabase';
 
 // Dedicated anonymous client for public admission submissions. The shared
 // website client persists an auth session (e.g. after admin login on the
@@ -31,8 +31,8 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from '../services/supabase';
 // 401 even though the public upload policy allows them. This client never
 // carries a session, so the public insert/upload policies always apply.
 const admissionClient =
-  SUPABASE_URL && SUPABASE_ANON_KEY
-    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  ADMISSION_SUPABASE_URL && ADMISSION_SUPABASE_ANON_KEY
+    ? createClient(ADMISSION_SUPABASE_URL, ADMISSION_SUPABASE_ANON_KEY, {
         auth: { persistSession: false, autoRefreshToken: false },
       })
     : null;

@@ -6,6 +6,13 @@ const env = (import.meta as unknown as { env?: Record<string, string> }).env || 
 export const SUPABASE_URL = env.VITE_SUPABASE_URL || 'https://atrktyvbzyosqddrndqf.supabase.co';
 export const SUPABASE_ANON_KEY = env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_E0pPCzKYYzkL-Ju7kc54sw_D6Zb5QLd';
 
+// Admission submissions go to the 'Alhadi academy project' where the
+// admissions table + admission-receipts bucket were set up. This is pinned
+// on purpose: the Vercel env vars point the CMS client at a different
+// Supabase project, which has no admissions table/bucket.
+export const ADMISSION_SUPABASE_URL = 'https://atrktyvbzyosqddrndqf.supabase.co';
+export const ADMISSION_SUPABASE_ANON_KEY = 'sb_publishable_E0pPCzKYYzkL-Ju7kc54sw_D6Zb5QLd';
+
 let supabaseClient: SupabaseClient | null = null;
 let isSupabaseAvailable = false;
 
